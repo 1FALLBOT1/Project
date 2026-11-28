@@ -1,0 +1,333 @@
+import random
+
+
+def get_int(prompt):
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести целое число. Попробуйте снова.")
+
+
+def print_matrix(matrix, title="Матрица:"):
+    print(title)
+    for row in matrix:
+        for val in row:
+            print(f"{val:5}", end="")
+        print()
+
+
+def task_1():
+    n = 10
+    arr = [random.randint(-50, 50) for _ in range(n)]
+    print("Сгенерированный массив из 10 чисел:", arr)
+
+    total_sum = 0
+    min_val = arr[0]
+    min_idx = 0
+    max_val = arr[0]
+    max_idx = 0
+
+    for i in range(n):
+        total_sum += arr[i]
+        if arr[i] < min_val:
+            min_val = arr[i]
+            min_idx = i
+        if arr[i] > max_val:
+            max_val = arr[i]
+            max_idx = i
+
+    avg = total_sum / n
+    print(f"Сумма элементов: {total_sum}")
+    print(f"Среднее арифметическое: {avg:.2f}")
+    print(f"Минимум: {min_val} (индекс: {min_idx})")
+    print(f"Максимум: {max_val} (индекс: {max_idx})")
+
+
+def task_2():
+    n = get_int("Введите размер массива (например, 10): ")
+    if n <= 0:
+        print("Ошибка: размер массива должен быть больше 0.")
+        return
+
+    arr = [random.randint(-99, 99) for _ in range(n)]
+    print("Массив ДО сортировки:   ", arr)
+
+    for i in range(n - 1):
+        swapped = False
+        for j in range(n - 1 - i):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+                swapped = True
+        if not swapped:
+            break
+
+    print("Массив ПОСЛЕ сортировки:", arr)
+
+
+def task_3():
+    n = get_int("Введите размер массива (например, 12): ")
+    if n <= 0:
+        print("Ошибка: размер массива должен быть больше 0.")
+        return
+
+    arr = [random.randint(-10, 10) for _ in range(n)]
+    print("Исходный массив:", arr)
+
+    pos_count = 0
+    neg_count = 0
+    zero_count = 0
+    min_idx = 0
+    max_idx = 0
+
+    for i in range(n):
+        if arr[i] > 0:
+            pos_count += 1
+        elif arr[i] < 0:
+            neg_count += 1
+        else:
+            zero_count += 1
+
+        if arr[i] < arr[min_idx]:
+            min_idx = i
+        if arr[i] > arr[max_idx]:
+            max_idx = i
+
+    print(f"Положительных: {pos_count}, Отрицательных: {neg_count}, Нулей: {zero_count}")
+    print(f"Меняем местами min={arr[min_idx]} [индекс {min_idx}] и max={arr[max_idx]} [индекс {max_idx}]")
+
+    arr[min_idx], arr[max_idx] = arr[max_idx], arr[min_idx]
+    print("Массив после обмена:", arr)
+
+
+def task_4():
+    n = get_int("Введите размер массива (например, 8): ")
+    if n <= 0:
+        print("Ошибка: размер массива должен быть больше 0.")
+        return
+
+    arr = [i + 1 for i in range(n)]
+    print("Исходный массив:", arr)
+
+    k = get_int("Введите величину сдвига k (k > 0 — вправо, k < 0 — влево): ")
+    shift = k % n
+
+    for _ in range(shift):
+        last = arr[n - 1]
+        for i in range(n - 1, 0, -1):
+            arr[i] = arr[i - 1]
+        arr[0] = last
+
+    print(f"Массив после циклического сдвига на {k}:", arr)
+
+
+def task_5():
+    size = 5
+    matrix = [[random.randint(1, 20) for _ in range(size)] for _ in range(size)]
+    print_matrix(matrix, "Исходная матрица 5x5:")
+
+    main_diag_sum = 0
+    sec_diag_sum = 0
+
+    for i in range(size):
+        main_diag_sum += matrix[i][i]
+        sec_diag_sum += matrix[i][size - 1 - i]
+
+    print(f"Сумма главной диагонали: {main_diag_sum}")
+    print(f"Сумма побочной диагонали: {sec_diag_sum}")
+
+    for i in range(size):
+        for j in range(i + 1, size):
+            matrix[i][j], matrix[j][i] = matrix[j][i], matrix[i][j]
+
+    print_matrix(matrix, "\nТранспонированная матрица 5x5:")
+
+
+def task_6():
+    rows, cols = 4, 6
+    matrix = [[random.randint(0, 15) for _ in range(cols)] for _ in range(rows)]
+    print_matrix(matrix, "Матрица 4x6:")
+
+    col_sums = [0] * cols
+    for j in range(cols):
+        for i in range(rows):
+            col_sums[j] += matrix[i][j]
+
+    max_col_idx = 0
+    for j in range(1, cols):
+        if col_sums[j] > col_sums[max_col_idx]:
+            max_col_idx = j
+
+    print("Суммы по столбцам:", col_sums)
+    print(f"Столбец с максимальной суммой: №{max_col_idx + 1} (индекс {max_col_idx}), сумма = {col_sums[max_col_idx]}")
+
+
+def task_7():
+    rows = get_int("Введите количество строк матрицы (например, 4): ")
+    cols = get_int("Введите количество столбцов матрицы (например, 4): ")
+    if rows <= 0 or cols <= 0:
+        print("Ошибка: размеры матрицы должны быть больше 0.")
+        return
+
+    print("1 — Сгенерировать случайную матрицу")
+    print("2 — Ввести матрицу вручную")
+    mode = input("Ваш выбор: ").strip()
+
+    if mode == "2":
+        matrix = []
+        for i in range(rows):
+            row = []
+            for j in range(cols):
+                row.append(get_int(f"Элемент [{i}][{j}]: "))
+            matrix.append(row)
+    else:
+        matrix = [[random.randint(1, 20) for _ in range(cols)] for _ in range(rows)]
+
+    print_matrix(matrix, "\nМатрица:")
+    found = False
+
+    for i in range(rows):
+        row_min = matrix[i][0]
+        for j in range(1, cols):
+            if matrix[i][j] < row_min:
+                row_min = matrix[i][j]
+
+        for j in range(cols):
+            if matrix[i][j] == row_min:
+                is_col_max = True
+                for k in range(rows):
+                    if matrix[k][j] > row_min:
+                        is_col_max = False
+                        break
+                if is_col_max:
+                    print(f"Найдена седловая точка: значение {row_min} на позиции [строка {i}, столбец {j}]")
+                    found = True
+
+    if not found:
+        print("В данной матрице седловых точек нет.")
+
+
+def task_8():
+    n = get_int("Введите размер массива (например, 10): ")
+    if n <= 0:
+        print("Ошибка: размер массива должен быть больше 0.")
+        return
+
+    arr = [random.randint(1, 5) for _ in range(n)]
+    print("Исходный массив:", arr)
+
+    x = get_int("Введите значение x, которое нужно удалить: ")
+
+    length = n
+    i = 0
+    while i < length:
+        if arr[i] == x:
+            for j in range(i, length - 1):
+                arr[j] = arr[j + 1]
+            length -= 1
+        else:
+            i += 1
+
+    result = [arr[idx] for idx in range(length)]
+    print(f"Массив после удаления всех элементов равных {x}:", result)
+
+
+def task_9():
+    n = get_int("Введите размер исходного массива (например, 12): ")
+    if n <= 0:
+        print("Ошибка: размер массива должен быть больше 0.")
+        return
+
+    arr = [random.randint(-30, 30) for _ in range(n)]
+    print("Исходный массив:", arr)
+
+    evens = []
+    odds = []
+
+    for i in range(n):
+        if arr[i] % 2 == 0:
+            evens.append(arr[i])
+        else:
+            odds.append(arr[i])
+
+    for target in (evens, odds):
+        m = len(target)
+        for i in range(m - 1):
+            for j in range(m - 1 - i):
+                if target[j] > target[j + 1]:
+                    target[j], target[j + 1] = target[j + 1], target[j]
+
+    print("Отсортированный массив чётных:  ", evens)
+    print("Отсортированный массив нечётных:", odds)
+
+
+def task_10():
+    rows, cols = 3, 4
+    matrix = [[random.randint(-20, 50) for _ in range(cols)] for _ in range(rows)]
+    print_matrix(matrix, "Матрица 3x4:")
+
+    print("\nМаксимум в каждой строке:")
+    for i in range(rows):
+        row_max = matrix[i][0]
+        for j in range(1, cols):
+            if matrix[i][j] > row_max:
+                row_max = matrix[i][j]
+        print(f"Строка {i} (№{i + 1}): max = {row_max}")
+
+    print("\nМинимум в каждом столбце:")
+    for j in range(cols):
+        col_min = matrix[0][j]
+        for i in range(1, rows):
+            if matrix[i][j] < col_min:
+                col_min = matrix[i][j]
+        print(f"Столбец {j} (№{j + 1}): min = {col_min}")
+
+
+def main():
+    while True:
+        print("\n" + "=" * 52)
+        print("Лабораторная работа №4: Одномерные и двумерные массивы")
+        print("Задание 1. Статистика массива из 10 чисел")
+        print("Задание 2. Сортировка пузырьком (до / после)")
+        print("Задание 3. Подсчёт знаков и обмен min <-> max")
+        print("Задание 4. Циклический сдвиг на k позиций")
+        print("Задание 5. Матрица 5x5: диагонали и транспонирование")
+        print("Задание 6. Матрица 4x6: суммы столбцов и max столбец")
+        print("Задание 7. Седловая точка матрицы")
+        print("Задание 8. Удаление элементов, равных x, со сдвигом")
+        print("Задание 9. Разделение на чётные/нечётные + сортировка")
+        print("Задание 10. Матрица 3x4: max по строкам, min по столбцам")
+        print("0. Выход")
+        print("=" * 52)
+
+        choice = input("Выберите номер задания (0–10): ").strip()
+
+        if choice == "1":
+            task_1()
+        elif choice == "2":
+            task_2()
+        elif choice == "3":
+            task_3()
+        elif choice == "4":
+            task_4()
+        elif choice == "5":
+            task_5()
+        elif choice == "6":
+            task_6()
+        elif choice == "7":
+            task_7()
+        elif choice == "8":
+            task_8()
+        elif choice == "9":
+            task_9()
+        elif choice == "10":
+            task_10()
+        elif choice == "0":
+            print("Завершение работы.")
+            break
+        else:
+            print("Неверный выбор. Введите номер задания от 0 до 10.")
+
+
+if __name__ == "__main__":
+    main()

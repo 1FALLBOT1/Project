@@ -1,0 +1,614 @@
+import math
+from abc import ABC, abstractmethod
+
+
+def get_int(prompt):
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести целое число.")
+
+
+class Vehicle(ABC):
+    def __init__(self, brand, model, year, base_rate):
+        self.brand = brand
+        self.model = model
+        self.year = year
+        self.base_rate = base_rate
+
+    @abstractmethod
+    def fuel_consumption(self):
+        pass
+
+    def info(self):
+        return f"{self.brand} {self.model} ({self.year} г.), расход: {self.fuel_consumption():.1f} л/100 км"
+
+
+class Car(Vehicle):
+    def __init__(self, brand, model, year, base_rate, passengers):
+        super().__init__(brand, model, year, base_rate)
+        self.passengers = passengers
+
+    def fuel_consumption(self):
+        return self.base_rate + self.passengers * 0.4
+
+    def info(self):
+        return f"[Легковой] {super().info()}, мест: {self.passengers}"
+
+
+class Truck(Vehicle):
+    def __init__(self, brand, model, year, base_rate, cargo_tons):
+        super().__init__(brand, model, year, base_rate)
+        self.cargo_tons = cargo_tons
+
+    def fuel_consumption(self):
+        return self.base_rate + self.cargo_tons * 2.5
+
+    def info(self):
+        return f"[Грузовик] {super().info()}, груз: {self.cargo_tons} т"
+
+
+class Motorcycle(Vehicle):
+    def __init__(self, brand, model, year, base_rate, has_sidecar):
+        super().__init__(brand, model, year, base_rate)
+        self.has_sidecar = has_sidecar
+
+    def fuel_consumption(self):
+        return self.base_rate * (1.25 if self.has_sidecar else 1.0)
+
+    def info(self):
+        side = "с коляской" if self.has_sidecar else "без коляски"
+        return f"[Мотоцикл] {super().info()}, {side}"
+
+
+def task_1():
+    fleet = [
+        Car("Toyota", "Camry", 2022, 7.5, 4),
+        Truck("КАМАЗ", "54901", 2023, 24.0, 12.0),
+        Motorcycle("Honda", "CB650R", 2021, 4.2, False),
+    ]
+    for v in fleet:
+        print(" -", v.info())
+
+
+class Shape(ABC):
+    def __init__(self, name):
+        self.name = name
+
+    @abstractmethod
+    def area(self):
+        pass
+
+    @abstractmethod
+    def perimeter(self):
+        pass
+
+    def describe(self):
+        return f"{self.name}: S = {self.area():.2f}, P = {self.perimeter():.2f}"
+
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("Круг")
+        self.radius = radius
+
+    def area(self):
+        return math.pi * self.radius * self.radius
+
+    def perimeter(self):
+        return 2 * math.pi * self.radius
+
+
+class Rectangle(Shape):
+    def __init__(self, width, height):
+        super().__init__("Прямоугольник")
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+
+class Triangle(Shape):
+    def __init__(self, a, b, c):
+        super().__init__("Треугольник")
+        self.a = a
+        self.b = b
+        self.c = c
+
+    def perimeter(self):
+        return self.a + self.b + self.c
+
+    def area(self):
+        p = self.perimeter() / 2.0
+        return math.sqrt(p * (p - self.a) * (p - self.b) * (p - self.c))
+
+
+def task_2():
+    shapes = [Circle(5.0), Rectangle(4.0, 6.0), Triangle(3.0, 4.0, 5.0)]
+    for s in shapes:
+        print(" -", s.describe())
+
+
+class Employee(ABC):
+    def __init__(self, full_name, base_salary):
+        self.full_name = full_name
+        self.base_salary = base_salary
+
+    @abstractmethod
+    def calculate_salary(self):
+        pass
+
+    def info(self):
+        return f"{self.full_name}: ЗП = {self.calculate_salary():.2f} руб."
+
+
+class Manager(Employee):
+    def __init__(self, full_name, base_salary, team_size, kpi_bonus):
+        super().__init__(full_name, base_salary)
+        self.team_size = team_size
+        self.kpi_bonus = kpi_bonus
+
+    def calculate_salary(self):
+        return self.base_salary + self.team_size * 2000.0 + self.kpi_bonus
+
+
+class Developer(Employee):
+    def __init__(self, full_name, base_salary, overtime_hours, hour_rate):
+        super().__init__(full_name, base_salary)
+        self.overtime_hours = overtime_hours
+        self.hour_rate = hour_rate
+
+    def calculate_salary(self):
+        return self.base_salary + self.overtime_hours * self.hour_rate
+
+
+class Designer(Employee):
+    def __init__(self, full_name, base_salary, projects_done, per_project):
+        super().__init__(full_name, base_salary)
+        self.projects_done = projects_done
+        self.per_project = per_project
+
+    def calculate_salary(self):
+        return self.base_salary + self.projects_done * self.per_project
+
+
+def task_3():
+    staff = [
+        Manager("Смирнов А.В.", 90000.0, 6, 15000.0),
+        Developer("Иванов Д.С.", 120000.0, 12, 1500.0),
+        Designer("Петрова Е.Н.", 80000.0, 5, 6000.0),
+    ]
+    for emp in staff:
+        print(" -", emp.info())
+
+
+class Document(ABC):
+    def __init__(self, title, size_kb):
+        self.title = title
+        self.size_kb = size_kb
+
+    @abstractmethod
+    def open(self):
+        pass
+
+    @abstractmethod
+    def print_doc(self):
+        pass
+
+
+class TextDocument(Document):
+    def open(self):
+        print(f"Открытие текста '{self.title}.txt' ({self.size_kb} КБ).")
+
+    def print_doc(self):
+        print(f"Печать текста '{self.title}.txt'.")
+
+
+class ImageDocument(Document):
+    def open(self):
+        print(f"Просмотр фото '{self.title}.png' ({self.size_kb} КБ).")
+
+    def print_doc(self):
+        print(f"Фотопечать '{self.title}.png'.")
+
+
+class PdfDocument(Document):
+    def open(self):
+        print(f"Открытие PDF '{self.title}.pdf' ({self.size_kb} КБ).")
+
+    def print_doc(self):
+        print(f"Двусторонняя печать PDF '{self.title}.pdf'.")
+
+
+def task_4():
+    docs = [TextDocument("Отчёт", 45), ImageDocument("Схема", 1240), PdfDocument("Книга", 3500)]
+    for doc in docs:
+        doc.open()
+        doc.print_doc()
+class IMovable(ABC):
+    @abstractmethod
+    def move(self, dx, dy):
+        pass
+
+
+class IDrawable(ABC):
+    @abstractmethod
+    def draw(self):
+        pass
+
+
+class IResizable(ABC):
+    @abstractmethod
+    def resize(self, factor):
+        pass
+
+
+class Widget(IMovable, IDrawable, IResizable):
+    def __init__(self, name, x, y, width, height):
+        self.name = name
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+
+    def move(self, dx, dy):
+        self.x += dx
+        self.y += dy
+
+    def resize(self, factor):
+        self.width *= factor
+        self.height *= factor
+
+    def draw(self):
+        print(f"Виджет '{self.name}' ({self.x}, {self.y}), {self.width:.1f}x{self.height:.1f}")
+
+
+class Sprite(IMovable, IDrawable, IResizable):
+    def __init__(self, tag, x, y, radius):
+        self.tag = tag
+        self.x = x
+        self.y = y
+        self.radius = radius
+
+    def move(self, dx, dy):
+        self.x += dx
+        self.y += dy
+
+    def resize(self, factor):
+        self.radius *= factor
+
+    def draw(self):
+        print(f"Спрайт '{self.tag}' ({self.x}, {self.y}), R = {self.radius:.1f}")
+
+
+class WindowFrame(IMovable, IDrawable, IResizable):
+    def __init__(self, title, x, y, width, height):
+        self.title = title
+        self.x = x
+        self.y = y
+        self.width = width
+        self.height = height
+
+    def move(self, dx, dy):
+        self.x += dx
+        self.y += dy
+
+    def resize(self, factor):
+        self.width *= factor
+        self.height *= factor
+
+    def draw(self):
+        print(f"Окно [{self.title}] ({self.x}, {self.y}), {self.width:.1f}x{self.height:.1f}")
+
+
+def task_5():
+    objects = [Widget("Кнопка", 10, 20, 100, 30), Sprite("Игрок", 50, 50, 15), WindowFrame("Окно", 0, 0, 800, 600)]
+    for obj in objects:
+        obj.move(10, 5)
+        obj.resize(1.5)
+        obj.draw()
+
+
+class Product(ABC):
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    @abstractmethod
+    def get_details(self):
+        pass
+
+    def info(self):
+        return f"{self.name} — {self.price:.2f} руб. ({self.get_details()})"
+
+
+class Food(Product):
+    def __init__(self, name, price, expiration_date):
+        super().__init__(name, price)
+        self.expiration_date = expiration_date
+
+    def get_details(self):
+        return f"годен до: {self.expiration_date}"
+
+
+class Electronics(Product):
+    def __init__(self, name, price, warranty_months):
+        super().__init__(name, price)
+        self.warranty_months = warranty_months
+
+    def get_details(self):
+        return f"гарантия: {self.warranty_months} мес."
+
+
+class Clothing(Product):
+    def __init__(self, name, price, size):
+        super().__init__(name, price)
+        self.size = size
+
+    def get_details(self):
+        return f"размер: {self.size}"
+
+
+def task_6():
+    catalog = [Food("Молоко", 89.0, "28.11.2026"), Electronics("Наушники", 4590.0, 12), Clothing("Худи", 3200.0, "L")]
+    for item in catalog:
+        print(" -", item.info())
+
+
+class Institution(ABC):
+    def __init__(self, name, city, students_count):
+        self.name = name
+        self.city = city
+        self.students_count = students_count
+
+    @abstractmethod
+    def education_level(self):
+        pass
+
+    def info(self):
+        return f"{self.name} (г. {self.city}) | {self.education_level()} | учащихся: {self.students_count}"
+
+
+class School(Institution):
+    def education_level(self):
+        return "Среднее общее образование"
+
+
+class College(Institution):
+    def education_level(self):
+        return "Среднее профессиональное образование"
+
+
+class University(Institution):
+    def education_level(self):
+        return "Высшее образование"
+
+
+def task_7():
+    institutions = [
+        School("Лицей №78", "Набережные Челны", 1100),
+        College("Политехнический колледж", "Набережные Челны", 1850),
+        University("КФУ (НЧИ)", "Набережные Челны", 6500),
+    ]
+    for inst in institutions:
+        print(" -", inst.info())
+
+
+class Account(ABC):
+    def __init__(self, number, owner, balance):
+        self.number = number
+        self.owner = owner
+        self.balance = float(balance)
+
+    @abstractmethod
+    def withdraw(self, amount):
+        pass
+
+    def info(self):
+        return f"Счёт {self.number} ({self.owner}): {self.balance:.2f} руб."
+
+
+class SavingsAccount(Account):
+    def __init__(self, number, owner, balance, rate):
+        super().__init__(number, owner, balance)
+        self.rate = rate
+
+    def withdraw(self, amount):
+        if amount <= self.balance:
+            self.balance -= amount
+
+    def apply_interest(self):
+        self.balance += self.balance * (self.rate / 100.0)
+
+
+class CreditAccount(Account):
+    def __init__(self, number, owner, balance, limit):
+        super().__init__(number, owner, balance)
+        self.limit = limit
+
+    def withdraw(self, amount):
+        if (self.balance - amount) >= -self.limit:
+            self.balance -= amount
+
+
+class SalaryAccount(Account):
+    def __init__(self, number, owner, balance, cashback):
+        super().__init__(number, owner, balance)
+        self.cashback = cashback
+
+    def withdraw(self, amount):
+        if amount <= self.balance:
+            self.balance = self.balance - amount + amount * (self.cashback / 100.0)
+
+
+def task_8():
+    s_acc = SavingsAccount("40817-01", "Алексеев И.И.", 50000.0, 12.0)
+    c_acc = CreditAccount("40817-02", "Алексеев И.И.", 5000.0, 30000.0)
+    z_acc = SalaryAccount("40817-03", "Алексеев И.И.", 40000.0, 2.0)
+    s_acc.apply_interest()
+    c_acc.withdraw(15000.0)
+    z_acc.withdraw(10000.0)
+    for acc in (s_acc, c_acc, z_acc):
+        print(" -", acc.info())
+class Character(ABC):
+    def __init__(self, name, hp, base_damage):
+        self.name = name
+        self.hp = hp
+        self.base_damage = base_damage
+
+    @abstractmethod
+    def attack(self):
+        pass
+
+
+class Warrior(Character):
+    def __init__(self, name, hp, base_damage, rage_bonus):
+        super().__init__(name, hp, base_damage)
+        self.rage_bonus = rage_bonus
+
+    def attack(self):
+        return f"Воин {self.name} атакует мечом на {self.base_damage + self.rage_bonus} урона!"
+
+
+class Mage(Character):
+    def __init__(self, name, hp, base_damage, spell_power):
+        super().__init__(name, hp, base_damage)
+        self.spell_power = spell_power
+
+    def attack(self):
+        return f"Маг {self.name} кастует заклинание на {self.base_damage * self.spell_power:.0f} урона!"
+
+
+class Archer(Character):
+    def __init__(self, name, hp, base_damage, arrows):
+        super().__init__(name, hp, base_damage)
+        self.arrows = arrows
+
+    def attack(self):
+        if self.arrows <= 0:
+            return f"Лучник {self.name}: закончились стрелы!"
+        self.arrows -= 1
+        return f"Лучник {self.name} стреляет на {self.base_damage * 1.5:.0f} урона (стрел: {self.arrows})!"
+
+
+def task_9():
+    party = [Warrior("Артур", 150, 25, 10), Mage("Мерлин", 80, 20, 2.5), Archer("Робин", 100, 22, 5)]
+    for hero in party:
+        print(" -", hero.attack())
+
+
+class IRentable(ABC):
+    @abstractmethod
+    def rent(self, days):
+        pass
+
+
+class IInsurable(ABC):
+    @abstractmethod
+    def calculate_insurance(self, days):
+        pass
+
+
+class RentalItem(IRentable, IInsurable, ABC):
+    def __init__(self, title, daily_price, item_value):
+        self.title = title
+        self.daily_price = daily_price
+        self.item_value = item_value
+
+    def rent(self, days):
+        return self.daily_price * days
+
+    @abstractmethod
+    def calculate_insurance(self, days):
+        pass
+
+    def summary(self, days):
+        r = self.rent(days)
+        ins = self.calculate_insurance(days)
+        return f"{self.title} ({days} дн.): аренда = {r:.2f}, страховка = {ins:.2f}, итого = {r + ins:.2f} руб."
+
+
+class CarRental(RentalItem):
+    def calculate_insurance(self, days):
+        return self.item_value * 0.002 * days
+
+
+class ApartmentRental(RentalItem):
+    def calculate_insurance(self, days):
+        return self.item_value * 0.0005 * days
+
+
+class CameraRental(RentalItem):
+    def calculate_insurance(self, days):
+        return self.item_value * 0.005 * days
+
+
+def task_10():
+    days = get_int("Введите срок аренды (дней): ")
+    if days <= 0:
+        print("Ошибка: срок должен быть больше 0.")
+        return
+    items = [
+        CarRental("Автомобиль Kia Rio", 2500.0, 1200000.0),
+        ApartmentRental("Квартира 2-комн.", 3500.0, 6000000.0),
+        CameraRental("Камера Sony A7", 1800.0, 220000.0),
+    ]
+    for item in items:
+        print(" -", item.summary(days))
+
+
+def main():
+    line = "------------------------------------------------------"
+    while True:
+        print()
+        print(line)
+        print("Лабораторная работа №8: Наследование, полиморфизм, интерфейсы")
+        print("Задание 1. Транспорт (Vehicle)")
+        print("Задание 2. Фигуры (Shape)")
+        print("Задание 3. Сотрудники (Employee)")
+        print("Задание 4. Документы (Document)")
+        print("Задание 5. Интерфейсы (IMovable, IDrawable, IResizable)")
+        print("Задание 6. Товары (Product)")
+        print("Задание 7. Образование (Institution)")
+        print("Задание 8. Банковские счета (Account)")
+        print("Задание 9. Игровые персонажи (Character)")
+        print("Задание 10. Аренда (IRentable, IInsurable)")
+        print("0. Выход")
+        print(line)
+
+        choice = input("Выберите номер задания (0–10): ").strip()
+
+        if choice == "1":
+            task_1()
+        elif choice == "2":
+            task_2()
+        elif choice == "3":
+            task_3()
+        elif choice == "4":
+            task_4()
+        elif choice == "5":
+            task_5()
+        elif choice == "6":
+            task_6()
+        elif choice == "7":
+            task_7()
+        elif choice == "8":
+            task_8()
+        elif choice == "9":
+            task_9()
+        elif choice == "10":
+            task_10()
+        elif choice == "0":
+            print("Завершение работы.")
+            break
+        else:
+            print("Неверный выбор. Введите номер задания от 0 до 10.")
+
+
+if __name__ == "__main__":
+    main()

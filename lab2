@@ -1,0 +1,306 @@
+import math
+
+
+def get_int(prompt):
+    """Безопасный ввод целого числа."""
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести целое число. Попробуйте снова.")
+
+
+def get_float(prompt):
+    """Безопасный ввод дробного числа."""
+    while True:
+        try:
+            return float(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести число. Попробуйте снова.")
+
+
+def task_1():
+    """1. Високосный год: определить високосность и количество дней в году."""
+    year = get_int("Введите год: ")
+    if year <= 0:
+        print("Ошибка: год должен быть положительным числом.")
+    elif (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0):
+        print(f"{year} год — високосный (366 дней).")
+    else:
+        print(f"{year} год — невисокосный (365 дней).")
+
+
+def task_2():
+    """2. Квадратное уравнение: решить ax^2 + bx + c = 0 с анализом дискриминанта."""
+    a = get_float("Введите коэффициент a: ")
+    b = get_float("Введите коэффициент b: ")
+    c = get_float("Введите коэффициент c: ")
+
+    if a == 0:
+        if b == 0:
+            if c == 0:
+                print("Бесконечно много решений (0 = 0).")
+            else:
+                print("Решений нет (неверное равенство).")
+        else:
+            x = -c / b
+            print(f"Уравнение линейное. Единственный корень: x = {x:.2f}")
+    else:
+        d = b**2 - 4 * a * c
+        print(f"Дискриминант D = {d:.2f}")
+        if d > 0:
+            x1 = (-b + math.sqrt(d)) / (2 * a)
+            x2 = (-b - math.sqrt(d)) / (2 * a)
+            print(f"Два различных корня: x1 = {x1:.2f}, x2 = {x2:.2f}")
+        elif d == 0:
+            x = -b / (2 * a)
+            print(f"Один корень (два совпадающих): x = {x:.2f}")
+        else:
+            print("Действительных корней нет (D < 0).")
+
+
+def task_3():
+    """3. Месяц: по номеру месяца — время года и количество дней."""
+    month = get_int("Введите номер месяца (1–12): ")
+
+    if month < 1 or month > 12:
+        print("Ошибка: месяца с таким номером не существует.")
+        return
+
+    if month in (12, 1, 2):
+        season = "Зима"
+    elif month in (3, 4, 5):
+        season = "Весна"
+    elif month in (6, 7, 8):
+        season = "Лето"
+    else:
+        season = "Осень"
+
+    if month in (1, 3, 5, 7, 8, 10, 12):
+        days = "31 день"
+    elif month in (4, 6, 9, 11):
+        days = "30 дней"
+    else:
+        days = "28 дней (29 в високосный год)"
+
+    print(f"Время года: {season}. Количество дней: {days}.")
+
+
+def task_4():
+    """4. Калькулятор: операнды + операция (+ - * /), защита от деления на 0."""
+    num1 = get_float("Введите первое число: ")
+    op = input("Введите операцию (+, -, *, /): ").strip()
+    num2 = get_float("Введите второе число: ")
+
+    if op == "+":
+        print(f"Результат: {num1} + {num2} = {num1 + num2}")
+    elif op == "-":
+        print(f"Результат: {num1} - {num2} = {num1 - num2}")
+    elif op == "*":
+        print(f"Результат: {num1} * {num2} = {num1 * num2}")
+    elif op == "/":
+        if num2 == 0:
+            print("Ошибка: деление на ноль невозможно!")
+        else:
+            print(f"Результат: {num1} / {num2} = {num1 / num2}")
+    else:
+        print("Ошибка: неизвестная операция.")
+
+
+def task_5():
+    """5. Число: чётность, знак, сравнение с нулём."""
+    num = get_int("Введите целое число: ")
+
+    if num == 0:
+        print("Число равно нулю (0 — чётное число, не имеет знака).")
+    else:
+        if num > 0:
+            sign = "положительное (больше нуля)"
+        else:
+            sign = "отрицательное (меньше нуля)"
+
+        if num % 2 == 0:
+            parity = "чётное"
+        else:
+            parity = "нечётное"
+
+        print(f"Число {num} — {sign} и {parity}.")
+
+
+def task_6():
+    """6. Три числа: Min, Max и их разность."""
+    a = get_float("Введите первое число: ")
+    b = get_float("Введите второе число: ")
+    c = get_float("Введите третье число: ")
+
+    if a >= b and a >= c:
+        max_val = a
+    elif b >= a and b >= c:
+        max_val = b
+    else:
+        max_val = c
+
+    if a <= b and a <= c:
+        min_val = a
+    elif b <= a and b <= c:
+        min_val = b
+    else:
+        min_val = c
+
+    diff = max_val - min_val
+    print(f"Минимум: {min_val}, Максимум: {max_val}, Разность (Max - Min): {diff}")
+
+
+def task_7():
+    """7. Четверти: определить четверть по (x, y) или попадание на ось."""
+    x = get_float("Введите координату X: ")
+    y = get_float("Введите координату Y: ")
+
+    if x == 0 and y == 0:
+        print("Точка находится в начале координат (0, 0).")
+    elif x == 0:
+        print("Точка лежит на оси ординат (OY).")
+    elif y == 0:
+        print("Точка лежит на оси абсцисс (OX).")
+    elif x > 0 and y > 0:
+        print("Точка находится в I координатной четверти.")
+    elif x < 0 and y > 0:
+        print("Точка находится во II координатной четверти.")
+    elif x < 0 and y < 0:
+        print("Точка находится в III координатной четверти.")
+    else:
+        print("Точка находится в IV координатной четверти.")
+
+
+def task_8():
+    """8. Палиндром: проверка трёхзначного числа, сумма и произведение цифр."""
+    num = get_int("Введите трёхзначное число: ")
+    abs_num = abs(num)
+
+    if 100 <= abs_num <= 999:
+        d1 = abs_num // 100
+        d2 = (abs_num // 10) % 10
+        d3 = abs_num % 10
+
+        if d1 == d3 and num > 0:
+            pal_text = "Да"
+        else:
+            pal_text = "Нет"
+
+        digit_sum = d1 + d2 + d3
+        digit_prod = d1 * d2 * d3
+
+        print(f"Палиндром: {pal_text}")
+        print(f"Сумма цифр: {digit_sum}")
+        print(f"Произведение цифр: {digit_prod}")
+    else:
+        print("Ошибка: введённое число не является трёхзначным!")
+
+
+def task_9():
+    """9. Треугольник: проверка существования и типа."""
+    a = get_float("Введите сторону a: ")
+    b = get_float("Введите сторону b: ")
+    c = get_float("Введите сторону c: ")
+
+    if a <= 0 or b <= 0 or c <= 0:
+        print("Ошибка: длины сторон должны быть строго больше нуля.")
+    elif (a + b <= c) or (a + c <= b) or (b + c <= a):
+        print("Треугольник с такими сторонами не существует.")
+    else:
+        if a == b == c:
+            side_type = "равносторонний"
+        elif a == b or b == c or a == c:
+            side_type = "равнобедренный"
+        else:
+            side_type = "разносторонний"
+
+        sides = sorted([a, b, c])
+        is_right = math.isclose(sides[0]**2 + sides[1]**2, sides[2]**2)
+
+        if is_right:
+            print(f"Треугольник существует. Тип: {side_type}, прямоугольный.")
+        else:
+            print(f"Треугольник существует. Тип: {side_type}, не прямоугольный.")
+
+
+def task_10():
+    """10. Тариф: стоимость разговора по двум тарифам + скидка в выходные."""
+    minutes = get_float("Введите длительность разговора (в минутах): ")
+    if minutes < 0:
+        print("Ошибка: длительность не может быть отрицательной.")
+        return
+
+    tariff = get_int("Выберите тариф (1 — Базовый [2.5 руб/мин], 2 — Премиум [1.8 руб/мин]): ")
+    day = get_int("Введите день недели (1–7, где 6 и 7 — выходные): ")
+
+    if tariff == 1:
+        rate = 2.5
+    elif tariff == 2:
+        rate = 1.8
+    else:
+        print("Ошибка: выбран несуществующий тариф.")
+        return
+
+    if day < 1 or day > 7:
+        print("Ошибка: некорректный день недели.")
+        return
+
+    cost = minutes * rate
+
+    if day == 6 or day == 7:
+        discount = cost * 0.20
+        cost -= discount
+        print(f"Применена скидка выходного дня (20%): -{discount:.2f} руб.")
+
+    print(f"Итоговая стоимость разговора: {cost:.2f} руб.")
+
+
+def main():
+    while True:
+        print("\n" + "=" * 45)
+        print("Лабораторная работа №2: Условные операторы")
+        print("1. Високосный год")
+        print("2. Квадратное уравнение")
+        print("3. Месяц")
+        print("4. Калькулятор")
+        print("5. Число (чётность, знак)")
+        print("6. Три числа (Min, Max, разность)")
+        print("7. Четверти координат")
+        print("8. Трёхзначный палиндром")
+        print("9. Треугольник")
+        print("10. Тариф")
+        print("0. Выход")
+        print("=" * 45)
+
+        choice = input("Выберите номер варианта (0–10): ").strip()
+
+        if choice == "1":
+            task_1()
+        elif choice == "2":
+            task_2()
+        elif choice == "3":
+            task_3()
+        elif choice == "4":
+            task_4()
+        elif choice == "5":
+            task_5()
+        elif choice == "6":
+            task_6()
+        elif choice == "7":
+            task_7()
+        elif choice == "8":
+            task_8()
+        elif choice == "9":
+            task_9()
+        elif choice == "10":
+            task_10()
+        elif choice == "0":
+            print("Завершение работы.")
+            break
+        else:
+            print("Неверный выбор. Введите число от 0 до 10.")
+
+
+if __name__ == "__main__":
+    main()

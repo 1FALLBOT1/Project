@@ -1,0 +1,1045 @@
+import math
+
+
+def get_int(prompt):
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести целое число.")
+
+
+def get_float(prompt):
+    while True:
+        try:
+            return float(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести число.")
+
+
+class Book:
+    def __init__(self, title, author, year, price):
+        self.title = title
+        self.author = author
+        self.year = year
+        self.price = price
+
+    @property
+    def title(self):
+        return self.__title
+
+    @title.setter
+    def title(self, value):
+        if not str(value).strip():
+            raise ValueError("Название не может быть пустым.")
+        self.__title = str(value).strip()
+
+    @property
+    def author(self):
+        return self.__author
+
+    @author.setter
+    def author(self, value):
+        if not str(value).strip():
+            raise ValueError("Автор не может быть пустым.")
+        self.__author = str(value).strip()
+
+    @property
+    def year(self):
+        return self.__year
+
+    @year.setter
+    def year(self, value):
+        if value <= 0:
+            raise ValueError("Год издания должен быть положительным.")
+        self.__year = int(value)
+
+    @property
+    def price(self):
+        return self.__price
+
+    @price.setter
+    def price(self, value):
+        if value < 0:
+            raise ValueError("Цена не может быть отрицательной.")
+        self.__price = float(value)
+
+    def apply_discount(self, percent):
+        if not (0 <= percent <= 100):
+            raise ValueError("Скидка должна быть от 0 до 100%.")
+        self.price = self.__price * (1 - percent / 100.0)
+
+    def __eq__(self, other):
+        if not isinstance(other, Book):
+            return NotImplemented
+        return self.price == other.price
+
+    def __lt__(self, other):
+        if not isinstance(other, Book):
+            return NotImplemented
+        return self.price < other.price
+
+    def __str__(self):
+        return f"«{self.title}» ({self.author}, {self.year} г.) — {self.price:.2f} руб."
+
+
+class Student:
+    def __init__(self, full_name, group, grades=None):
+        self.full_name = full_name
+        self.group = group
+        self.grades = grades if grades is not None else []
+
+    @property
+    def full_name(self):
+        return self.__full_name
+
+    @full_name.setter
+    def full_name(self, value):
+        if not str(value).strip():
+            raise ValueError("ФИО не может быть пустым.")
+        self.__full_name = str(value).strip()
+
+    @property
+    def group(self):
+        return self.__group
+
+    @group.setter
+    def group(self, value):
+        if not str(value).strip():
+            raise ValueError("Группа не может быть пустой.")
+        self.__group = str(value).strip()
+
+    @property
+    def grades(self):
+        return list(self.__grades)
+
+    @grades.setter
+    def grades(self, values):
+        for g in values:
+            if not (2 <= g <= 5):
+                raise ValueError("Оценки должны быть в диапазоне от 2 до 5.")
+        self.__grades = list(values)
+
+    def add_grade(self, grade):
+        if not (2 <= grade <= 5):
+            raise ValueError("Оценка должна быть от 2 до 5.")
+        self.__grades.append(grade)
+
+    def average_grade(self):
+        if not self.__grades:
+            return 0.0
+        return sum(self.__grades) / len(self.__grades)
+
+    def has_debts(self):
+        return any(g <= 2 for g in self.__grades)
+
+    def debts_count(self):
+        return sum(1 for g in self.__grades if g <= 2)
+
+    def __str__(self):
+        return (
+            f"Студент: {self.full_name}, гр. {self.group} | "
+            f"Оценки: {self.grades} | Средний балл: {self.average_grade():.2f} | "
+            f"Долгов: {self.debts_count()}"
+        )
+
+
+class BankAccount:
+    def __init__(self, account_number, owner, balance=0.0):
+        self.account_number = account_number
+        self.owner = owner
+        if balance < 0:
+            raise ValueError("Начальный баланс не может быть отрицательным.")
+        self.__balance = float(balance)
+
+    @property
+    def account_number(self):
+        return self.__account_number
+
+    @account_number.setter
+    def account_number(self, value):
+        if not str(value).strip():
+            raise ValueError("Номер счёта не может быть пустым.")
+        self.__account_number = str(value).strip()
+
+    @property
+    def owner(self):
+        return self.__owner
+
+    @owner.setter
+    def owner(self, value):
+        if not str(value).strip():
+            raise ValueError("Владелец не может быть пустым.")
+        self.__owner = str(value).strip()
+
+    @property
+    def balance(self):
+        return self.__balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("Сумма пополнения должна быть положительной.")
+        self.__balance += amount
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise ValueError("Сумма снятия должна быть положительной.")
+        if amount > self.__balance:
+            raise ValueError("Недостаточно средств на счёте.")
+        self.__balance -= amount
+
+    def transfer_to(self, other_account, amount):
+        if not isinstance(other_account, BankAccount):
+            raise TypeError("Целевой объект должен быть банковским счётом.")
+        self.withdraw(amount)
+        other_account.deposit(amount)
+
+    def __str__(self):
+        return f"Счёт №{self.account_number} ({self.owner}): {self.balance:.2f} руб."
+
+
+class Rectangle:
+    def __init__(self, x1, y1, x2, y2):
+        self.set_points(x1, y1, x2, y2)
+
+    def set_points(self, x1, y1, x2, y2):
+        self.__x1 = float(min(x1, x2))
+        self.__y1 = float(min(y1, y2))
+        self.__x2 = float(max(x1, x2))
+        self.__y2 = float(max(y1, y2))
+
+    @property
+    def p1(self):
+        return (self.__x1, self.__y1)
+
+    @property
+    def p2(self):
+        return (self.__x2, self.__y2)
+
+    @property
+    def width(self):
+        return self.__x2 - self.__x1
+
+    @property
+    def height(self):
+        return self.__y2 - self.__y1
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+    def intersects(self, other):
+        if not isinstance(other, Rectangle):
+            raise TypeError("Ожидается объект Rectangle.")
+        no_overlap = (
+            self.__x2 < other.__x1
+            or other.__x2 < self.__x1
+            or self.__y2 < other.__y1
+            or other.__y2 < self.__y1
+        )
+        return not no_overlap
+
+    def __str__(self):
+        return f"Прямоугольник [{self.p1} — {self.p2}], S={self.area():.2f}, P={self.perimeter():.2f}"
+
+
+class Product:
+    def __init__(self, name, category, price, quantity):
+        self.name = name
+        self.category = category
+        self.price = price
+        self.quantity = quantity
+
+    @property
+    def name(self):
+        return self.__name
+
+    @name.setter
+    def name(self, value):
+        if not str(value).strip():
+            raise ValueError("Название товара не может быть пустым.")
+        self.__name = str(value).strip()
+
+    @property
+    def category(self):
+        return self.__category
+
+    @category.setter
+    def category(self, value):
+        if not str(value).strip():
+            raise ValueError("Категория не может быть пустой.")
+        self.__category = str(value).strip()
+
+    @property
+    def price(self):
+        return self.__price
+
+    @price.setter
+    def price(self, value):
+        if value < 0:
+            raise ValueError("Цена не может быть отрицательной.")
+        self.__price = float(value)
+
+    @property
+    def quantity(self):
+        return self.__quantity
+
+    @quantity.setter
+    def quantity(self, value):
+        if value < 0:
+            raise ValueError("Количество не может быть отрицательным.")
+        self.__quantity = int(value)
+
+    def total_cost(self):
+        return self.price * self.quantity
+
+    def apply_discount(self, percent):
+        if not (0 <= percent <= 100):
+            raise ValueError("Скидка должна быть от 0 до 100%.")
+        self.price = self.__price * (1 - percent / 100.0)
+
+    def __str__(self):
+        return (
+            f"{self.name} [{self.category}]: {self.price:.2f} руб. x {self.quantity} шт. "
+            f"= {self.total_cost():.2f} руб."
+        )
+
+
+class Time:
+    def __init__(self, hours=0, minutes=0, seconds=0):
+        total = hours * 3600 + minutes * 60 + seconds
+        self.__total_seconds = total % 86400
+
+    @property
+    def hours(self):
+        return self.__total_seconds // 3600
+
+    @hours.setter
+    def hours(self, value):
+        if not (0 <= value <= 23):
+            raise ValueError("Часы должны быть от 0 до 23.")
+        self.__total_seconds = value * 3600 + self.minutes * 60 + self.seconds
+
+    @property
+    def minutes(self):
+        return (self.__total_seconds % 3600) // 60
+
+    @minutes.setter
+    def minutes(self, value):
+        if not (0 <= value <= 59):
+            raise ValueError("Минуты должны быть от 0 до 59.")
+        self.__total_seconds = self.hours * 3600 + value * 60 + self.seconds
+
+    @property
+    def seconds(self):
+        return self.__total_seconds % 60
+
+    @seconds.setter
+    def seconds(self, value):
+        if not (0 <= value <= 59):
+            raise ValueError("Секунды должны быть от 0 до 59.")
+        self.__total_seconds = self.hours * 3600 + self.minutes * 60 + value
+
+    def __add__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return Time(0, 0, self.__total_seconds + other.__total_seconds)
+
+    def __sub__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return Time(0, 0, abs(self.__total_seconds - other.__total_seconds))
+
+    def __eq__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return self.__total_seconds == other.__total_seconds
+
+    def __lt__(self, other):
+        if not isinstance(other, Book):
+            return NotImplemented
+        return self.price < other.price
+
+    def __str__(self):
+        return f"«{self.title}» ({self.author}, {self.year} г.) — {self.price:.2f} руб."
+
+
+class Student:
+    def __init__(self, full_name, group, grades=None):
+        self.full_name = full_name
+        self.group = group
+        self.grades = grades if grades is not None else []
+
+    @property
+    def full_name(self):
+        return self.__full_name
+
+    @full_name.setter
+    def full_name(self, value):
+        if not str(value).strip():
+            raise ValueError("ФИО не может быть пустым.")
+        self.__full_name = str(value).strip()
+
+    @property
+    def group(self):
+        return self.__group
+
+    @group.setter
+    def group(self, value):
+        if not str(value).strip():
+            raise ValueError("Группа не может быть пустой.")
+        self.__group = str(value).strip()
+
+    @property
+    def grades(self):
+        return list(self.__grades)
+
+    @grades.setter
+    def grades(self, values):
+        for g in values:
+            if not (2 <= g <= 5):
+                raise ValueError("Оценки должны быть в диапазоне от 2 до 5.")
+        self.__grades = list(values)
+
+    def add_grade(self, grade):
+        if not (2 <= grade <= 5):
+            raise ValueError("Оценка должна быть от 2 до 5.")
+        self.__grades.append(grade)
+
+    def average_grade(self):
+        if not self.__grades:
+            return 0.0
+        return sum(self.__grades) / len(self.__grades)
+
+    def has_debts(self):
+        return any(g <= 2 for g in self.__grades)
+
+    def debts_count(self):
+        return sum(1 for g in self.__grades if g <= 2)
+
+    def __str__(self):
+        return (
+            f"Студент: {self.full_name}, гр. {self.group} | "
+            f"Оценки: {self.grades} | Средний балл: {self.average_grade():.2f} | "
+            f"Долгов: {self.debts_count()}"
+        )
+
+
+class BankAccount:
+    def __init__(self, account_number, owner, balance=0.0):
+        self.account_number = account_number
+        self.owner = owner
+        if balance < 0:
+            raise ValueError("Начальный баланс не может быть отрицательным.")
+        self.__balance = float(balance)
+
+    @property
+    def account_number(self):
+        return self.__account_number
+
+    @account_number.setter
+    def account_number(self, value):
+        if not str(value).strip():
+            raise ValueError("Номер счёта не может быть пустым.")
+        self.__account_number = str(value).strip()
+
+    @property
+    def owner(self):
+        return self.__owner
+
+    @owner.setter
+    def owner(self, value):
+        if not str(value).strip():
+            raise ValueError("Владелец не может быть пустым.")
+        self.__owner = str(value).strip()
+
+    @property
+    def balance(self):
+        return self.__balance
+
+    def deposit(self, amount):
+        if amount <= 0:
+            raise ValueError("Сумма пополнения должна быть положительной.")
+        self.__balance += amount
+
+    def withdraw(self, amount):
+        if amount <= 0:
+            raise ValueError("Сумма снятия должна быть положительной.")
+        if amount > self.__balance:
+            raise ValueError("Недостаточно средств на счёте.")
+        self.__balance -= amount
+
+    def transfer_to(self, other_account, amount):
+        if not isinstance(other_account, BankAccount):
+            raise TypeError("Целевой объект должен быть банковским счётом.")
+        self.withdraw(amount)
+        other_account.deposit(amount)
+
+    def __str__(self):
+        return f"Счёт №{self.account_number} ({self.owner}): {self.balance:.2f} руб."
+
+
+class Rectangle:
+    def __init__(self, x1, y1, x2, y2):
+        self.set_points(x1, y1, x2, y2)
+
+    def set_points(self, x1, y1, x2, y2):
+        self.__x1 = float(min(x1, x2))
+        self.__y1 = float(min(y1, y2))
+        self.__x2 = float(max(x1, x2))
+        self.__y2 = float(max(y1, y2))
+
+    @property
+    def p1(self):
+        return (self.__x1, self.__y1)
+
+    @property
+    def p2(self):
+        return (self.__x2, self.__y2)
+
+    @property
+    def width(self):
+        return self.__x2 - self.__x1
+
+    @property
+    def height(self):
+        return self.__y2 - self.__y1
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+    def intersects(self, other):
+        if not isinstance(other, Rectangle):
+            raise TypeError("Ожидается объект Rectangle.")
+        no_overlap = (
+            self.__x2 < other.__x1
+            or other.__x2 < self.__x1
+            or self.__y2 < other.__y1
+            or other.__y2 < self.__y1
+        )
+        return not no_overlap
+
+    def __str__(self):
+        return f"Прямоугольник [{self.p1} — {self.p2}], S={self.area():.2f}, P={self.perimeter():.2f}"
+
+
+class Product:
+    def __init__(self, name, category, price, quantity):
+        self.name = name
+        self.category = category
+        self.price = price
+        self.quantity = quantity
+
+    @property
+    def name(self):
+        return self.__name
+
+    @name.setter
+    def name(self, value):
+        if not str(value).strip():
+            raise ValueError("Название товара не может быть пустым.")
+        self.__name = str(value).strip()
+
+    @property
+    def category(self):
+        return self.__category
+
+    @category.setter
+    def category(self, value):
+        if not str(value).strip():
+            raise ValueError("Категория не может быть пустой.")
+        self.__category = str(value).strip()
+
+    @property
+    def price(self):
+        return self.__price
+
+    @price.setter
+    def price(self, value):
+        if value < 0:
+            raise ValueError("Цена не может быть отрицательной.")
+        self.__price = float(value)
+
+    @property
+    def quantity(self):
+        return self.__quantity
+
+    @quantity.setter
+    def quantity(self, value):
+        if value < 0:
+            raise ValueError("Количество не может быть отрицательным.")
+        self.__quantity = int(value)
+
+    def total_cost(self):
+        return self.price * self.quantity
+
+    def apply_discount(self, percent):
+        if not (0 <= percent <= 100):
+            raise ValueError("Скидка должна быть от 0 до 100%.")
+        self.price = self.__price * (1 - percent / 100.0)
+
+    def __str__(self):
+        return (
+            f"{self.name} [{self.category}]: {self.price:.2f} руб. x {self.quantity} шт. "
+            f"= {self.total_cost():.2f} руб."
+        )
+
+
+class Time:
+    def __init__(self, hours=0, minutes=0, seconds=0):
+        total = hours * 3600 + minutes * 60 + seconds
+        self.__total_seconds = total % 86400
+
+    @property
+    def hours(self):
+        return self.__total_seconds // 3600
+
+    @hours.setter
+    def hours(self, value):
+        if not (0 <= value <= 23):
+            raise ValueError("Часы должны быть от 0 до 23.")
+        self.__total_seconds = value * 3600 + self.minutes * 60 + self.seconds
+
+    @property
+    def minutes(self):
+        return (self.__total_seconds % 3600) // 60
+
+    @minutes.setter
+    def minutes(self, value):
+        if not (0 <= value <= 59):
+            raise ValueError("Минуты должны быть от 0 до 59.")
+        self.__total_seconds = self.hours * 3600 + value * 60 + self.seconds
+
+    @property
+    def seconds(self):
+        return self.__total_seconds % 60
+
+    @seconds.setter
+    def seconds(self, value):
+        if not (0 <= value <= 59):
+            raise ValueError("Секунды должны быть от 0 до 59.")
+        self.__total_seconds = self.hours * 3600 + self.minutes * 60 + value
+
+    def __add__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return Time(0, 0, self.__total_seconds + other.__total_seconds)
+
+    def __sub__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return Time(0, 0, abs(self.__total_seconds - other.__total_seconds))
+
+    def __eq__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return self.__total_seconds == other.__total_seconds
+
+    def __lt__(self, other):
+        if not isinstance(other, Time):
+            return NotImplemented
+        return self.__total_seconds < other.__total_seconds
+
+    def __str__(self):
+        return f"{self.hours:02d}:{self.minutes:02d}:{self.seconds:02d}"
+class Vector2D:
+    def __init__(self, x=0.0, y=0.0):
+        self.x = x
+        self.y = y
+
+    @property
+    def x(self):
+        return self.__x
+
+    @x.setter
+    def x(self, value):
+        self.__x = float(value)
+
+    @property
+    def y(self):
+        return self.__y
+
+    @y.setter
+    def y(self, value):
+        self.__y = float(value)
+
+    def length(self):
+        return math.hypot(self.__x, self.__y)
+
+    def dot(self, other):
+        if not isinstance(other, Vector2D):
+            raise TypeError("Ожидается Vector2D.")
+        return self.__x * other.__x + self.__y * other.__y
+
+    def __add__(self, other):
+        if not isinstance(other, Vector2D):
+            return NotImplemented
+        return Vector2D(self.__x + other.__x, self.__y + other.__y)
+
+    def __sub__(self, other):
+        if not isinstance(other, Vector2D):
+            return NotImplemented
+        return Vector2D(self.__x - other.__x, self.__y - other.__y)
+
+    def __str__(self):
+        return f"({self.x:.2f}, {self.y:.2f})"
+
+
+class Employee:
+    def __init__(self, full_name, position, salary, experience):
+        self.full_name = full_name
+        self.position = position
+        self.salary = salary
+        self.experience = experience
+
+    @property
+    def full_name(self):
+        return self.__full_name
+
+    @full_name.setter
+    def full_name(self, value):
+        if not str(value).strip():
+            raise ValueError("ФИО не может быть пустым.")
+        self.__full_name = str(value).strip()
+
+    @property
+    def position(self):
+        return self.__position
+
+    @position.setter
+    def position(self, value):
+        if not str(value).strip():
+            raise ValueError("Должность не может быть пустой.")
+        self.__position = str(value).strip()
+
+    @property
+    def salary(self):
+        return self.__salary
+
+    @salary.setter
+    def salary(self, value):
+        if value < 0:
+            raise ValueError("Оклад не может быть отрицательным.")
+        self.__salary = float(value)
+
+    @property
+    def experience(self):
+        return self.__experience
+
+    @experience.setter
+    def experience(self, value):
+        if value < 0:
+            raise ValueError("Стаж не может быть отрицательным.")
+        self.__experience = int(value)
+
+    def calculate_bonus(self):
+        if self.experience < 1:
+            rate = 0.05
+        elif self.experience <= 5:
+            rate = 0.15
+        else:
+            rate = 0.25
+        return self.salary * rate
+
+    def calculate_tax(self, tax_rate=0.13):
+        gross = self.salary + self.calculate_bonus()
+        return gross * tax_rate
+
+    def net_income(self):
+        return self.salary + self.calculate_bonus() - self.calculate_tax()
+
+    def __str__(self):
+        return (
+            f"{self.full_name} ({self.position}, стаж {self.experience} лет): "
+            f"оклад {self.salary:.2f}, премия {self.calculate_bonus():.2f}, "
+            f"налог {self.calculate_tax():.2f}, на руки {self.net_income():.2f} руб."
+        )
+
+
+class Temperature:
+    def __init__(self, value, scale="C"):
+        self.scale = scale
+        self.value = value
+
+    @property
+    def scale(self):
+        return self.__scale
+
+    @scale.setter
+    def scale(self, value):
+        s = str(value).strip().upper()
+        if s not in ("C", "F", "K"):
+            raise ValueError("Шкала должна быть C, F или K.")
+        self.__scale = s
+
+    @property
+    def value(self):
+        return self.__value
+
+    @value.setter
+    def value(self, val):
+        val = float(val)
+        if self.__scale == "K" and val < 0:
+            raise ValueError("Температура в Кельвинах не может быть меньше 0 K.")
+        if self.__scale == "C" and val < -273.15:
+            raise ValueError("Температура не может быть ниже -273.15 °C.")
+        if self.__scale == "F" and val < -459.67:
+            raise ValueError("Температура не может быть ниже -459.67 °F.")
+        self.__value = val
+
+    def to_celsius(self):
+        if self.scale == "C":
+            return self.value
+        elif self.scale == "F":
+            return (self.value - 32.0) * 5.0 / 9.0
+        return self.value - 273.15
+
+    def to_fahrenheit(self):
+        c = self.to_celsius()
+        return c * 9.0 / 5.0 + 32.0
+
+    def to_kelvin(self):
+        return self.to_celsius() + 273.15
+
+    def __str__(self):
+        return (
+            f"{self.value:.2f} °{self.scale} -> "
+            f"[{self.to_celsius():.2f} °C | {self.to_fahrenheit():.2f} °F | {self.to_kelvin():.2f} K]"
+        )
+
+
+class Complex:
+    def __init__(self, real=0.0, imag=0.0):
+        self.real = real
+        self.imag = imag
+
+    @property
+    def real(self):
+        return self.__real
+
+    @real.setter
+    def real(self, value):
+        self.__real = float(value)
+
+    @property
+    def imag(self):
+        return self.__imag
+
+    @imag.setter
+    def imag(self, value):
+        self.__imag = float(value)
+
+    def modulus(self):
+        return math.hypot(self.__real, self.__imag)
+
+    def __add__(self, other):
+        if not isinstance(other, Complex):
+            return NotImplemented
+        return Complex(self.__real + other.__real, self.__imag + other.__imag)
+
+    def __mul__(self, other):
+        if not isinstance(other, Complex):
+            return NotImplemented
+        r = self.__real * other.__real - self.__imag * other.__imag
+        i = self.__real * other.__imag + self.__imag * other.__real
+        return Complex(r, i)
+
+    def __str__(self):
+        sign = "+" if self.imag >= 0 else "-"
+        return f"{self.real:.2f} {sign} {abs(self.imag):.2f}i"
+
+
+def task_1():
+    try:
+        b1 = Book(
+            input("Книга 1 — название: "),
+            input("Книга 1 — автор: "),
+            get_int("Книга 1 — год: "),
+            get_float("Книга 1 — цена: "),
+        )
+        b2 = Book(
+            input("Книга 2 — название: "),
+            input("Книга 2 — автор: "),
+            get_int("Книга 2 — год: "),
+            get_float("Книга 2 — цена: "),
+        )
+        disc = get_float("Размер скидки на 1-ю книгу (%): ")
+        b1.apply_discount(disc)
+        print("После скидки:", b1)
+        print("Вторая книга:", b2)
+        if b1 < b2:
+            print("Первая книга дешевле второй.")
+        elif b1 == b2:
+            print("Книги стоят одинаково.")
+        else:
+            print("Первая книга дороже второй.")
+    except ValueError as e:
+        print("Ошибка:", e)
+
+
+def task_2():
+    try:
+        name = input("ФИО студента: ")
+        group = input("Группа: ")
+        raw = input("Оценки через пробел (2–5): ").split()
+        grades = [int(x) for x in raw]
+        st = Student(name, group, grades)
+        print(st)
+        print("Наличие долгов:", "Да" if st.has_debts() else "Нет")
+    except ValueError as e:
+        print("Ошибка:", e)
+
+
+def task_3():
+    try:
+        acc1 = BankAccount("408178101", input("Владелец счёта 1: "), get_float("Баланс счёта 1: "))
+        acc2 = BankAccount("408178102", input("Владелец счёта 2: "), get_float("Баланс счёта 2: "))
+        dep = get_float("Сумма пополнения счёта 1: ")
+        acc1.deposit(dep)
+        tr = get_float("Сумма перевода со счёта 1 на счёт 2: ")
+        acc1.transfer_to(acc2, tr)
+        print(acc1)
+        print(acc2)
+    except ValueError as e:
+        print("Ошибка:", e)
+
+
+def task_4():
+    print("Прямоугольник 1:")
+    r1 = Rectangle(get_float("x1: "), get_float("y1: "), get_float("x2: "), get_float("y2: "))
+    print("Прямоугольник 2:")
+    r2 = Rectangle(get_float("x1: "), get_float("y1: "), get_float("x2: "), get_float("y2: "))
+    print(r1)
+    print(r2)
+    print("Пересекаются:", "Да" if r1.intersects(r2) else "Нет")
+
+
+def task_5():
+    try:
+        p = Product(
+            input("Название товара: "),
+            input("Категория: "),
+            get_float("Цена за единицу: "),
+            get_int("Количество: "),
+        )
+        print("До скидки:", p)
+        p.apply_discount(get_float("Скидка (%): "))
+        print("После скидки:", p)
+    except ValueError as e:
+        print("Ошибка:", e)
+
+
+def task_6():
+    print("Время 1:")
+    t1 = Time(get_int("Часы: "), get_int("Минуты: "), get_int("Секунды: "))
+    print("Время 2:")
+    t2 = Time(get_int("Часы: "), get_int("Минуты: "), get_int("Секунды: "))
+    print("Время 1:", t1)
+    print("Время 2:", t2)
+    print("Сумма:", t1 + t2)
+    print("Разница:", t1 - t2)
+    if t1 < t2:
+        print("Время 1 раньше Времени 2.")
+    elif t1 == t2:
+        print("Время совпадает.")
+    else:
+        print("Время 1 позже Времени 2.")
+
+
+def task_7():
+    v1 = Vector2D(get_float("Вектор 1 — x: "), get_float("Вектор 1 — y: "))
+    v2 = Vector2D(get_float("Вектор 2 — x: "), get_float("Вектор 2 — y: "))
+    print(f"v1 = {v1}, длина = {v1.length():.2f}")
+    print(f"v2 = {v2}, длина = {v2.length():.2f}")
+    print("v1 + v2 =", v1 + v2)
+    print("v1 - v2 =", v1 - v2)
+    print(f"Скалярное произведение = {v1.dot(v2):.2f}")
+
+
+def task_8():
+    try:
+        emp = Employee(
+            input("ФИО сотрудника: "),
+            input("Должность: "),
+            get_float("Оклад: "),
+            get_int("Стаж (лет): "),
+        )
+        print(emp)
+    except ValueError as e:
+        print("Ошибка:", e)
+
+
+def task_9():
+    try:
+        val = get_float("Введите значение температуры: ")
+        scale = input("Введите шкалу (C / F / K): ")
+        temp = Temperature(val, scale)
+        print(temp)
+    except ValueError as e:
+        print("Ошибка:", e)
+
+
+def task_10():
+    c1 = Complex(get_float("Число 1 — действительная часть a: "), get_float("Число 1 — мнимая часть b: "))
+    c2 = Complex(get_float("Число 2 — действительная часть a: "), get_float("Число 2 — мнимая часть b: "))
+    print(f"z1 = {c1}, |z1| = {c1.modulus():.2f}")
+    print(f"z2 = {c2}, |z2| = {c2.modulus():.2f}")
+    print("z1 + z2 =", c1 + c2)
+    print("z1 * z2 =", c1 * c2)
+
+
+def main():
+    line = "------------------------------------------------------"
+    while True:
+        print()
+        print(line)
+        print("Лабораторная работа №7: Основы ООП (классы и объекты)")
+        print("Задание 1. Book (книга, скидка, сравнение)")
+        print("Задание 2. Student (оценки, средний балл, долги)")
+        print("Задание 3. BankAccount (пополнение, снятие, перевод)")
+        print("Задание 4. Rectangle (площадь, периметр, пересечение)")
+        print("Задание 5. Product (товар, итог, скидка)")
+        print("Задание 6. Time (сложение, разница, сравнение)")
+        print("Задание 7. Vector2D (+, -, длина, скалярное произведение)")
+        print("Задание 8. Employee (оклад, стаж, премия, налог)")
+        print("Задание 9. Temperature (шкалы C / F / K, конвертация)")
+        print("Задание 10. Complex (+, *, модуль)")
+        print("0. Выход")
+        print(line)
+
+        choice = input("Выберите номер задания (0–10): ").strip()
+
+        if choice == "1":
+            task_1()
+        elif choice == "2":
+            task_2()
+        elif choice == "3":
+            task_3()
+        elif choice == "4":
+            task_4()
+        elif choice == "5":
+            task_5()
+        elif choice == "6":
+            task_6()
+        elif choice == "7":
+            task_7()
+        elif choice == "8":
+            task_8()
+        elif choice == "9":
+            task_9()
+        elif choice == "10":
+            task_10()
+        elif choice == "0":
+            print("Завершение работы.")
+            break
+        else:
+            print("Неверный выбор. Введите номер задания от 0 до 10.")
+
+
+if __name__ == "__main__":
+    main()
