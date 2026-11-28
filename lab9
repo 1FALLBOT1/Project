@@ -1,0 +1,536 @@
+import csv
+import json
+import os
+import re
+from datetime import datetime
+
+
+def get_int(prompt):
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Ошибка (ValueError): нужно ввести целое число.")
+
+
+def get_float(prompt):
+    while True:
+        try:
+            return float(input(prompt))
+        except ValueError:
+            print("Ошибка (ValueError): нужно ввести число.")
+
+
+def task_1():
+    filename = "numbers.txt"
+    print("1 — Записать массив в файл")
+    print("2 — Прочитать файл, найти сумму и среднее")
+    mode = input("Выберите действие: ").strip()
+
+    if mode == "1":
+        raw = input("Введите числа через пробел: ").strip()
+        try:
+            nums = [float(x) for x in raw.split()]
+            if not nums:
+                raise ValueError("Список чисел пуст.")
+            f = None
+            try:
+                f = open(filename, "w", encoding="utf-8")
+                f.write(" ".join(str(x) for x in nums))
+                print(f"Массив успешно записан в {filename}.")
+            finally:
+                if f is not None:
+                    f.close()
+        except ValueError as e:
+            print("Ошибка данных (ValueError):", e)
+        except OSError as e:
+            print("Ошибка записи файла (OSError):", e)
+
+    elif mode == "2":
+        f = None
+        try:
+            f = open(filename, "r", encoding="utf-8")
+            content = f.read().strip()
+            if not content:
+                raise ValueError("Файл пуст.")
+            nums = [float(x) for x in content.split()]
+            total = sum(nums)
+            avg = total / len(nums)
+            print("Прочитанный массив:", nums)
+            print(f"Сумма: {total}, Среднее: {avg:.2f}")
+        except FileNotFoundError:
+            print(f"Ошибка (FileNotFoundError): файл '{filename}' не найден.")
+        except ValueError as e:
+            print("Ошибка формата данных (ValueError):", e)
+        except OSError as e:
+            print("Ошибка чтения файла (OSError):", e)
+        finally:
+            if f is not None:
+                f.close()
+    else:
+        print("Неверный выбор.")
+
+
+def task_2():
+    filename = "diary.txt"
+    print("1 — Добавить запись")
+    print("2 — Показать все записи")
+    print("3 — Найти записи по дате (ДД.ММ.ГГГГ)")
+    mode = input("Выберите действие: ").strip()
+
+    try:
+        if mode == "1":
+            date_str = input("Введите дату (ДД.ММ.ГГГГ) или Enter для сегодняшней: ").strip()
+            if not date_str:
+                date_str = datetime.now().strftime("%d.%m.%Y")
+            else:
+                datetime.strptime(date_str, "%d.%m.%Y")
+            note = input("Текст записи: ").strip()
+            if not note:
+                raise ValueError("Запись не может быть пустой.")
+            with open(filename, "a", encoding="utf-8") as f:
+                f.write(f"[{date_str}] {note}\n")
+            print("Запись сохранена.")
+
+        elif mode == "2":
+            with open(filename, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+            if not lines:
+                print("Дневник пуст.")
+            else:
+                for line in lines:
+                    print(line.rstrip())
+
+        elif mode == "3":
+            target = input("Введите дату для поиска (ДД.ММ.ГГГГ): ").strip()
+            datetime.strptime(target, "%d.%m.%Y")
+            with open(filename, "r", encoding="utf-8") as f:
+                found = [line.rstrip() for line in f if line.startswith(f"[{target}]")]
+            if found:
+                print(f"Записи за {target}:")
+                for item in found:
+                    print(" -", item)
+            else:
+                print(f"Записей за {target} не найдено.")
+        else:
+            print("Неверный выбор.")
+    except FileNotFoundError:
+        print(f"Ошибка (FileNotFoundError): файл '{filename}' ещё не создан.")
+    except ValueError as e:
+        print("Ошибка данных (ValueError):", e)
+    except PermissionError:
+        print("Ошибка доступа (PermissionError): нет прав на работу с файлом.")
+
+
+def task_3():
+    src = input("Имя исходного файла (например, diary.txt): ").strip()
+    dst = input("Имя файла-копии (например, copy.txt): ").strip()
+
+    try:
+        with open(src, "r", encoding="utf-8") as f_in:
+            text = f_in.read()
+
+        with open(dst, "w", encoding="utf-8") as f_out:
+            f_out.write(text)
+
+        lines_count = len(text.splitlines())
+        words_count = len(text.split())
+        chars_count = len(text)
+
+        print(f"Файл успешно скопирован в '{dst}'.")
+        print(f"Строк: {lines_count}, Слов: {words_count}, Символов: {chars_count}")
+    except FileNotFoundError:
+        print(f"Ошибка (FileNotFoundError): исходный файл '{src}' не найден.")
+    except PermissionError:
+        print("Ошибка доступа (PermissionError): недостаточно прав для чтения или записи.")
+    except IsADirectoryError:
+        print("Ошибка (IsADirectoryError): указан каталог вместо файла.")
+    except OSError as e:
+        print("Системная ошибка ввода-вывода (OSError):", e)
+
+
+class Student:
+    def __init__(self, full_name, group, grades):
+        self.full_name = full_name
+        self.group = group
+        self.grades = grades
+
+    def average_grade(self):
+        return sum(self.grades) / len(self.grades) if self.grades else 0.0
+
+    def __str__(self):
+        return f"{self.full_name} (гр. {self.group}) | Оценки: {self.grades} | Ср. балл: {self.average_grade():.2f}"
+
+
+def task_4():
+    filename = "students.csv"
+    print("1 — Сохранить список студентов из ЛР №7 в CSV")
+    print("2 — Прочитать студентов из CSV")
+    mode = input("Выберите действие: ").strip()
+
+    try:
+        if mode == "1":
+            students = [
+                Student("Иванов Иван Иванович", "ИС-21", [5, 4, 5, 5]),
+                Student("Петрова Анна Сергеевна", "ИС-21", [4, 4, 3, 5]),
+                Student("Сидоров Пётр Алексеевич", "ИС-22", [3, 2, 4, 3]),
+            ]
+            with open(filename, "w", encoding="utf-8", newline="") as f:
+                writer = csv.writer(f, delimiter=";")
+                writer.writerow(["ФИО", "Группа", "Оценки"])
+                for st in students:
+                    grades_str = ",".join(str(g) for g in st.grades)
+                    writer.writerow([st.full_name, st.group, grades_str])
+            print(f"Список студентов сохранён в '{filename}'.")
+
+        elif mode == "2":
+            loaded = []
+            with open(filename, "r", encoding="utf-8", newline="") as f:
+                reader = csv.reader(f, delimiter=";")
+                next(reader, None)
+                for row in reader:
+                    if len(row) < 3:
+                        continue
+                    grades = [int(x) for x in row[2].split(",") if x.strip()]
+                    loaded.append(Student(row, row[1], grades))
+            print("Загруженные студенты:")
+            for st in loaded:
+                print(" -", st)
+        else:
+            print("Неверный выбор.")
+    except FileNotFoundError:
+        print(f"Ошибка (FileNotFoundError): файл '{filename}' не найден.")
+    except ValueError as e:
+        print("Ошибка разбора данных CSV (ValueError):", e)
+    except PermissionError:
+        print("Ошибка доступа (PermissionError): закройте файл в Excel перед записью.")
+def caesar_shift(text, k):
+    ru_lower = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+    ru_upper = ru_lower.upper()
+    en_lower = "abcdefghijklmnopqrstuvwxyz"
+    en_upper = en_lower.upper()
+    res = []
+    for ch in text:
+        if ch in ru_lower:
+            res.append(ru_lower[(ru_lower.index(ch) + k) % len(ru_lower)])
+        elif ch in ru_upper:
+            res.append(ru_upper[(ru_upper.index(ch) + k) % len(ru_upper)])
+        elif ch in en_lower:
+            res.append(en_lower[(en_lower.index(ch) + k) % len(en_lower)])
+        elif ch in en_upper:
+            res.append(en_upper[(en_upper.index(ch) + k) % len(en_upper)])
+        else:
+            res.append(ch)
+    return "".join(res)
+
+
+def task_5():
+    print("1 — Зашифровать файл")
+    print("2 — Расшифровать файл")
+    mode = input("Выберите режим: ").strip()
+    if mode not in ("1", "2"):
+        print("Неверный режим.")
+        return
+
+    src = input("Исходный файл (например, diary.txt): ").strip()
+    dst = input("Целевой файл (например, secret.txt): ").strip()
+    k = get_int("Ключ сдвига k: ")
+    if mode == "2":
+        k = -k
+
+    try:
+        with open(src, "r", encoding="utf-8") as f_in:
+            data = f_in.read()
+        transformed = caesar_shift(data, k)
+        with open(dst, "w", encoding="utf-8") as f_out:
+            f_out.write(transformed)
+        print(f"Готово! Результат записан в '{dst}'.")
+    except FileNotFoundError:
+        print(f"Ошибка (FileNotFoundError): файл '{src}' не найден.")
+    except PermissionError:
+        print("Ошибка доступа (PermissionError): нет прав на чтение/запись.")
+    except OSError as e:
+        print("Ошибка ввода-вывода (OSError):", e)
+
+
+def task_6():
+    log_file = "log.txt"
+    try:
+        a = get_float("Введите первое число: ")
+        op = input("Операция (+, -, *, /): ").strip()
+        b = get_float("Введите второе число: ")
+
+        if op == "+":
+            res = a + b
+        elif op == "-":
+            res = a - b
+        elif op == "*":
+            res = a * b
+        elif op == "/":
+            if b == 0:
+                raise ZeroDivisionError("Попытка деления на ноль!")
+            res = a / b
+        else:
+            raise ValueError(f"Неизвестная операция '{op}'")
+
+        record = f"[{datetime.now().strftime('%d.%m.%Y %H:%M:%S')}] {a} {op} {b} = {res}\n"
+        print("Результат:", res)
+    except ZeroDivisionError as e:
+        record = f"[{datetime.now().strftime('%d.%m.%Y %H:%M:%S')}] ОШИБКА: {a} / 0 ({e})\n"
+        print("Ошибка (ZeroDivisionError):", e)
+    except ValueError as e:
+        record = f"[{datetime.now().strftime('%d.%m.%Y %H:%M:%S')}] ОШИБКА: {e}\n"
+        print("Ошибка (ValueError):", e)
+
+    try:
+        with open(log_file, "a", encoding="utf-8") as f:
+            f.write(record)
+        print(f"Действие записано в '{log_file}'.")
+    except OSError as e:
+        print("Не удалось записать лог (OSError):", e)
+
+
+def task_7():
+    src = input("Введите имя текстового файла для анализа (например, diary.txt): ").strip()
+    dst = "result.txt"
+
+    try:
+        with open(src, "r", encoding="utf-8") as f:
+            text = f.read().lower()
+
+        words = re.findall(r"[a-zа-яё0-9]+", text)
+        if not words:
+            print("В файле нет слов для подсчёта.")
+            return
+
+        freq = {}
+        for w in words:
+            freq[w] = freq.get(w, 0) + 1
+
+        sorted_words = sorted(freq.items(), key=lambda item: (-item[1], item))
+
+        with open(dst, "w", encoding="utf-8") as f_out:
+            for word, count in sorted_words:
+                f_out.write(f"{word}: {count}\n")
+
+        print(f"Частотный словарь сохранён в '{dst}'. Топ слов:")
+        for word, count in sorted_words[:10]:
+            print(f" - {word}: {count}")
+    except FileNotFoundError:
+        print(f"Ошибка (FileNotFoundError): файл '{src}' не найден.")
+    except PermissionError:
+        print("Ошибка доступа (PermissionError): нет прав на чтение или запись.")
+    except OSError as e:
+        print("Ошибка файла (OSError):", e)
+
+
+class Book:
+    def __init__(self, title, author, year, price):
+        self.title = title
+        self.author = author
+        self.year = year
+        self.price = price
+
+    def to_dict(self):
+        return {
+            "title": self.title,
+            "author": self.author,
+            "year": self.year,
+            "price": self.price,
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        return cls(data["title"], data["author"], int(data["year"]), float(data["price"]))
+
+    def __str__(self):
+        return f"«{self.title}» ({self.author}, {self.year} г.) — {self.price:.2f} руб."
+
+
+def task_8():
+    filename = "book.json"
+    print("1 — Сериализовать объект Book из ЛР №7 в JSON")
+    print("2 — Десериализовать объект Book из JSON")
+    mode = input("Выберите действие: ").strip()
+
+    try:
+        if mode == "1":
+            book = Book("Мастер и Маргарита", "М.А. Булгаков", 1967, 750.0)
+            with open(filename, "w", encoding="utf-8") as f:
+                json.dump(book.to_dict(), f, ensure_ascii=False, indent=4)
+            print(f"Объект успешно сериализован в '{filename}':", book)
+
+        elif mode == "2":
+            with open(filename, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            book = Book.from_dict(data)
+            print("Объект восстановлен из JSON:", book)
+        else:
+            print("Неверный выбор.")
+    except FileNotFoundError:
+        print(f"Ошибка (FileNotFoundError): файл '{filename}' не найден.")
+    except json.JSONDecodeError:
+        print("Ошибка (JSONDecodeError): файл повреждён или содержит некорректный JSON.")
+    except (KeyError, ValueError) as e:
+        print("Ошибка структуры данных:", e)
+def task_9():
+    sep = "===FILE_PART==="
+    print("1 — Объединить несколько файлов в один архив")
+    print("2 — Разделить архив обратно на отдельные файлы")
+    mode = input("Выберите действие: ").strip()
+
+    try:
+        if mode == "1":
+            raw = input("Введите имена файлов через пробел: ").strip()
+            files = raw.split()
+            if not files:
+                raise ValueError("Не указаны файлы для объединения.")
+            archive_name = input("Имя итогового файла-архива (например, archive.txt): ").strip()
+
+            with open(archive_name, "w", encoding="utf-8") as f_arch:
+                for fname in files:
+                    with open(fname, "r", encoding="utf-8") as f_part:
+                        content = f_part.read()
+                    f_arch.write(f"{sep}:{fname}\n{content}\n")
+            print(f"Файлы успешно объединены в '{archive_name}'.")
+
+        elif mode == "2":
+            archive_name = input("Имя файла-архива (например, archive.txt): ").strip()
+            with open(archive_name, "r", encoding="utf-8") as f_arch:
+                text = f_arch.read()
+
+            parts = text.split(f"{sep}:")
+            restored = 0
+            for part in parts:
+                if not part.strip():
+                    continue
+                header, _, body = part.partition("\n")
+                out_name = "restored_" + os.path.basename(header.strip())
+                with open(out_name, "w", encoding="utf-8") as f_out:
+                    f_out.write(body.rstrip("\n"))
+                print(f"Восстановлен файл: {out_name}")
+                restored += 1
+            if restored == 0:
+                print("В архиве не найдено ни одной части.")
+        else:
+            print("Неверный выбор.")
+    except FileNotFoundError as e:
+        print("Ошибка (FileNotFoundError): один из файлов не найден ->", e)
+    except ValueError as e:
+        print("Ошибка (ValueError):", e)
+    except PermissionError:
+        print("Ошибка доступа (PermissionError): недостаточно прав.")
+
+
+def task_10():
+    sample_file = "contacts.txt"
+    print(f"1 — Создать тестовый файл '{sample_file}' с валидными и ошибочными строками")
+    print("2 — Проверить файл на корректность email и телефонов")
+    mode = input("Выберите действие: ").strip()
+
+    try:
+        if mode == "1":
+            sample_data = (
+                "ivanov@mail.ru | +7(917)123-45-67\n"
+                "nepravilniy_email.ru | +7(917)111-22-33\n"
+                "anna.petrova@gmail.com | 12345\n"
+                "ok_user@yandex.ru | +79998887766\n"
+            )
+            with open(sample_file, "w", encoding="utf-8") as f:
+                f.write(sample_data)
+            print(f"Тестовый файл '{sample_file}' создан.")
+
+        elif mode == "2":
+            fname = input(f"Введите имя файла (Enter для '{sample_file}'): ").strip()
+            if not fname:
+                fname = sample_file
+
+            email_pattern = re.compile(r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+            phone_pattern = re.compile(r"^(\+7|8)[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{2}[\s\-]?\d{2}$")
+
+            with open(fname, "r", encoding="utf-8") as f:
+                lines = f.readlines()
+
+            errors_found = 0
+            for line_num, line in enumerate(lines, start=1):
+                clean = line.strip()
+                if not clean:
+                    continue
+                parts = [p.strip() for p in clean.split("|")]
+                if len(parts) != 2:
+                    print(f"Строка {line_num}: неверный формат записи (ожидается 'email | телефон').")
+                    errors_found += 1
+                    continue
+
+                email_val, phone_val = parts, parts[1]
+                if not email_pattern.match(email_val):
+                    print(f"Строка {line_num}: некорректный email -> '{email_val}'")
+                    errors_found += 1
+                if not phone_pattern.match(phone_val):
+                    print(f"Строка {line_num}: некорректный телефон -> '{phone_val}'")
+                    errors_found += 1
+
+            if errors_found == 0:
+                print("Проверка завершена: ошибок не обнаружено.")
+            else:
+                print(f"Проверка завершена. Всего найдено ошибок: {errors_found}")
+        else:
+            print("Неверный выбор.")
+    except FileNotFoundError:
+        print("Ошибка (FileNotFoundError): указанный файл не найден.")
+    except PermissionError:
+        print("Ошибка доступа (PermissionError): файл заблокирован.")
+    except OSError as e:
+        print("Ошибка ввода-вывода (OSError):", e)
+
+
+def main():
+    line = "------------------------------------------------------"
+    while True:
+        print()
+        print(line)
+        print("Лабораторная работа №9: Работа с файлами и исключения")
+        print("Задание 1. Массив в файл (сумма, среднее, FileNotFoundError)")
+        print("Задание 2. Дневник (diary.txt: добавление, вывод, поиск по дате)")
+        print("Задание 3. Копирование файла + подсчёт строк, слов, символов")
+        print("Задание 4. CSV студентов (сохранение и чтение списка из ЛР №7)")
+        print("Задание 5. Шифр файла (чтение -> шифрование/дешифровка -> запись)")
+        print("Задание 6. Калькулятор + log.txt (обработка деления на 0)")
+        print("Задание 7. Частота слов -> result.txt с сортировкой")
+        print("Задание 8. Сериализация объекта Book из ЛР №7 в JSON")
+        print("Задание 9. Архиватор (объединение и разделение файлов)")
+        print("Задание 10. Валидатор email/телефонов с указанием номеров строк")
+        print("0. Выход")
+        print(line)
+
+        choice = input("Выберите номер задания (0–10): ").strip()
+
+        if choice == "1":
+            task_1()
+        elif choice == "2":
+            task_2()
+        elif choice == "3":
+            task_3()
+        elif choice == "4":
+            task_4()
+        elif choice == "5":
+            task_5()
+        elif choice == "6":
+            task_6()
+        elif choice == "7":
+            task_7()
+        elif choice == "8":
+            task_8()
+        elif choice == "9":
+            task_9()
+        elif choice == "10":
+            task_10()
+        elif choice == "0":
+            print("Завершение работы.")
+            break
+        else:
+            print("Неверный выбор. Введите номер задания от 0 до 10.")
+
+
+if __name__ == "__main__":
+    main()

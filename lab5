@@ -1,0 +1,291 @@
+def get_int(prompt):
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести целое число. Попробуйте снова.")
+
+
+def task_1():
+    text = input("Введите строку: ")
+    words = [w.strip(".,!?;:\"'()[]{}-—") for w in text.split()]
+    words = [w for w in words if w]
+
+    if not words:
+        print("В строке нет слов.")
+        return
+
+    longest = words
+    shortest = words
+
+    for w in words:
+        if len(w) > len(longest):
+            longest = w
+        if len(w) < len(shortest):
+            shortest = w
+
+    print(f"Количество слов: {len(words)}")
+    print(f"Самое длинное слово: '{longest}' (длина: {len(longest)})")
+    print(f"Самое короткое слово: '{shortest}' (длина: {len(shortest)})")
+
+
+def task_2():
+    text = input("Введите строку: ")
+    cleaned = "".join(ch.lower() for ch in text if ch.isalnum())
+
+    if not cleaned:
+        print("Строка пустая или не содержит букв и цифр.")
+        return
+
+    if cleaned == cleaned[::-1]:
+        print("Строка является палиндромом.")
+    else:
+        print("Строка НЕ является палиндромом.")
+
+
+def task_3():
+    text = input("Введите исходную строку: ")
+    if not text:
+        print("Ошибка: исходная строка пустая.")
+        return
+
+    old_sub = input("Введите подстроку для поиска (a): ")
+    if not old_sub:
+        print("Ошибка: подстрока для поиска не может быть пустой.")
+        return
+
+    new_sub = input("Введите подстроку для замены (b): ")
+    count = text.count(old_sub)
+    result = text.replace(old_sub, new_sub)
+
+    print(f"Количество замен: {count}")
+    print(f"Результат: {result}")
+
+
+def task_4():
+    text = input("Введите строку: ")
+    if not text:
+        print("Строка пустая.")
+        return
+
+    vowels_set = set("aeiouyаеёиоуыэюя")
+    vowels = 0
+    consonants = 0
+    digits = 0
+
+    for ch in text.lower():
+        if ch.isdigit():
+            digits += 1
+        elif ch.isalpha():
+            if ch in vowels_set:
+                vowels += 1
+            else:
+                consonants += 1
+
+    print(f"Гласных: {vowels}")
+    print(f"Согласных: {consonants}")
+    print(f"Цифр: {digits}")
+
+
+def task_5():
+    text = input("Введите строку: ")
+    if not text:
+        print("Строка пустая.")
+        return
+
+    result = []
+    current_word = []
+
+    for ch in text:
+        if ch.isspace():
+            if current_word:
+                result.append("".join(current_word)[::-1])
+                current_word = []
+            result.append(ch)
+        else:
+            current_word.append(ch)
+
+    if current_word:
+        result.append("".join(current_word)[::-1])
+
+    print("Результат:", "".join(result))
+
+
+def task_6():
+    text = input("Введите строку: ")
+    if not text:
+        print("Строка пустая.")
+        return
+
+    seen = set()
+    result = []
+    for ch in text:
+        if ch not in seen:
+            seen.add(ch)
+            result.append(ch)
+
+    print("Строка без повторов:", "".join(result))
+
+
+def task_7():
+    text = input("Введите строку: ")
+    words = []
+    current_word = []
+
+    for ch in text:
+        if ch.isalnum():
+            current_word.append(ch)
+        else:
+            if current_word:
+                words.append("".join(current_word))
+                current_word = []
+
+    if current_word:
+        words.append("".join(current_word))
+
+    if not words:
+        print("В строке нет слов для преобразования.")
+        return
+
+    camel = words.lower() + "".join(w.capitalize() for w in words[1:])
+    print("Результат в camelCase:", camel)
+
+
+def task_8():
+    text = input("Введите строку: ")
+    if not text:
+        print("Строка пустая.")
+        return
+
+    numbers = []
+    current_num = ""
+
+    for i, ch in enumerate(text):
+        if ch == "-" and not current_num and i + 1 < len(text) and text[i + 1].isdigit():
+            current_num = "-"
+        elif ch.isdigit():
+            current_num += ch
+        else:
+            if current_num:
+                numbers.append(int(current_num))
+                current_num = ""
+
+    if current_num:
+        numbers.append(int(current_num))
+
+    if not numbers:
+        print("В строке нет чисел.")
+    else:
+        print("Извлечённые числа:", numbers)
+        print("Сумма чисел:", sum(numbers))
+
+
+def task_9():
+    text = input("Введите строку со скобками: ")
+    stack = []
+    pairs = {")": "(", "]": "[", "}": "{"}
+    openers = set("([{")
+
+    for i, ch in enumerate(text):
+        if ch in openers:
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack[-1] != pairs[ch]:
+                print(f"Скобки расставлены НЕКОРРЕКТНО (ошибка на позиции {i}: '{ch}').")
+                return
+            stack.pop()
+
+    if not stack:
+        print("Скобки расставлены КОРРЕКТНО.")
+    else:
+        print("Скобки расставлены НЕКОРРЕКТНО (есть незакрытые скобки).")
+
+
+def task_10():
+    text = input("Введите текст: ")
+    if not text:
+        print("Строка пустая.")
+        return
+
+    mode = input("Выберите режим (1 — Шифрование, 2 — Дешифрование): ").strip()
+    if mode not in ("1", "2"):
+        print("Ошибка: неверный режим.")
+        return
+
+    k = get_int("Введите сдвиг k: ")
+    if mode == "2":
+        k = -k
+
+    ru_lower = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя"
+    ru_upper = ru_lower.upper()
+    en_lower = "abcdefghijklmnopqrstuvwxyz"
+    en_upper = en_lower.upper()
+
+    result = []
+    for ch in text:
+        if ch in ru_lower:
+            idx = (ru_lower.index(ch) + k) % len(ru_lower)
+            result.append(ru_lower[idx])
+        elif ch in ru_upper:
+            idx = (ru_upper.index(ch) + k) % len(ru_upper)
+            result.append(ru_upper[idx])
+        elif ch in en_lower:
+            idx = (en_lower.index(ch) + k) % len(en_lower)
+            result.append(en_lower[idx])
+        elif ch in en_upper:
+            idx = (en_upper.index(ch) + k) % len(en_upper)
+            result.append(en_upper[idx])
+        else:
+            result.append(ch)
+
+    print("Результат:", "".join(result))
+
+
+def main():
+    while True:
+        print("\n" + "=" * 52)
+        print("Лабораторная работа №5: Строки и символьные данные")
+        print("Задание 1. Подсчёт слов, самое длинное и короткое")
+        print("Задание 2. Палиндром (без учёта регистра и пробелов)")
+        print("Задание 3. Замена подстроки a -> b и подсчёт замен")
+        print("Задание 4. Подсчёт гласных, согласных и цифр")
+        print("Задание 5. Реверс слов с сохранением порядка")
+        print("Задание 6. Удаление повторов символов")
+        print("Задание 7. Преобразование в camelCase")
+        print("Задание 8. Извлечение чисел из строки и их сумма")
+        print("Задание 9. Проверка корректности скобок ()[]{}")
+        print("Задание 10. Шифр Цезаря (шифрование / дешифрование)")
+        print("0. Выход")
+        print("=" * 52)
+
+        choice = input("Выберите номер задания (0–10): ").strip()
+
+        if choice == "1":
+            task_1()
+        elif choice == "2":
+            task_2()
+        elif choice == "3":
+            task_3()
+        elif choice == "4":
+            task_4()
+        elif choice == "5":
+            task_5()
+        elif choice == "6":
+            task_6()
+        elif choice == "7":
+            task_7()
+        elif choice == "8":
+            task_8()
+        elif choice == "9":
+            task_9()
+        elif choice == "10":
+            task_10()
+        elif choice == "0":
+            print("Завершение работы.")
+            break
+        else:
+            print("Неверный выбор. Введите номер задания от 0 до 10.")
+
+
+if __name__ == "__main__":
+    main()

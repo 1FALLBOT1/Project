@@ -1,0 +1,294 @@
+import math
+import random
+
+
+def get_int(prompt):
+    """Безопасный ввод целого числа."""
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести целое число. Попробуйте снова.")
+
+
+def get_float(prompt):
+    """Безопасный ввод дробного числа."""
+    while True:
+        try:
+            return float(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести число. Попробуйте снова.")
+
+
+def task_1():
+    """Задание 1. Таблица: таблица умножения + сумма цифр числа."""
+    print("\n--- Часть 1: Таблица умножения ---")
+    size = get_int("Введите размер таблицы (например, 10): ")
+    if size <= 0:
+        print("Размер должен быть больше 0.")
+    else:
+        for i in range(1, size + 1):
+            for j in range(1, size + 1):
+                print(f"{i * j:4}", end="")
+            print()
+
+    print("\n--- Часть 2: Сумма цифр числа ---")
+    num = abs(get_int("Введите целое число для подсчёта суммы цифр: "))
+    digit_sum = 0
+    temp = num
+    while temp > 0:
+        digit_sum += temp % 10
+        temp //= 10
+    print(f"Сумма цифр числа {num}: {digit_sum}")
+
+
+def task_2():
+    """Задание 2. Факториал: n! и ряд 1 + 1/2! + ... + 1/n!"""
+    n = get_int("Введите натуральное число n: ")
+    if n < 1:
+        print("Ошибка: n должно быть >= 1.")
+        return
+
+    factorial = 1
+    series_sum = 0.0
+
+    for i in range(1, n + 1):
+        factorial *= i
+        series_sum += 1.0 / factorial
+
+    print(f"{n}! = {factorial}")
+    print(f"Сумма ряда 1 + 1/2! + ... + 1/{n}! = {series_sum:.6f}")
+
+
+def task_3():
+    """Задание 3. Простые числа: все простые от 1 до N."""
+    n = get_int("Введите верхнюю границу N: ")
+    if n < 2:
+        print("Простых чисел в этом диапазоне нет.")
+        return
+
+    primes = []
+    for num in range(2, n + 1):
+        is_prime = True
+        for div in range(2, int(math.sqrt(num)) + 1):
+            if num % div == 0:
+                is_prime = False
+                break
+        if is_prime:
+            primes.append(num)
+
+    print(f"Простые числа от 1 до {n}:")
+    print(*primes)
+
+
+def task_4():
+    """Задание 4. НОД/НОК: алгоритм Евклида."""
+    a = abs(get_int("Введите первое целое число: "))
+    b = abs(get_int("Введите второе целое число: "))
+
+    if a == 0 and b == 0:
+        print("Ошибка: оба числа не могут быть равны нулю.")
+        return
+
+    x, y = a, b
+    while y != 0:
+        x, y = y, x % y
+
+    gcd = x
+    lcm = (a * b) // gcd if gcd != 0 else 0
+
+    print(f"НОД({a}, {b}) = {gcd}")
+    print(f"НОК({a}, {b}) = {lcm}")
+
+
+def task_5():
+    """Задание 5. Фибоначчи: первые n чисел + проверка принадлежности."""
+    n = get_int("Сколько первых чисел Фибоначчи вывести (n >= 1)? ")
+    if n < 1:
+        print("Ошибка: n должно быть >= 1.")
+        return
+
+    fib_seq = []
+    a, b = 0, 1
+    for _ in range(n):
+        fib_seq.append(a)
+        a, b = b, a + b
+
+    print(f"Первые {n} чисел Фибоначчи:", *fib_seq)
+
+    target = get_int("Введите число для проверки принадлежности к ряду Фибоначчи: ")
+    if target < 0:
+        print(f"Число {target} НЕ является числом Фибоначчи.")
+        return
+
+    f1, f2 = 0, 1
+    while f1 < target:
+        f1, f2 = f2, f1 + f2
+
+    if f1 == target:
+        print(f"Число {target} ПРИНАДЛЕЖИТ ряду Фибоначчи.")
+    else:
+        print(f"Число {target} НЕ принадлежит ряду Фибоначчи.")
+
+
+def task_6():
+    """Задание 6. Степени: таблица степеней двойки, первая > M."""
+    m = get_float("Введите число M: ")
+    power = 0
+    val = 1
+
+    print("Степени двойки (2^k):")
+    while True:
+        print(f"2^{power} = {val}")
+        if val > m:
+            print(f"Первая степень двойки, строго большая {m}: 2^{power} = {val}")
+            break
+        power += 1
+        val *= 2
+
+
+def task_7():
+    """Задание 7. Реверс: обратный порядок цифр + проверка на палиндром."""
+    num = get_int("Введите целое число: ")
+    if num < 0:
+        print("Отрицательные числа не считаются палиндромами, но реверс модуля выполним.")
+
+    original = abs(num)
+    reversed_num = 0
+    temp = original
+
+    while temp > 0:
+        digit = temp % 10
+        reversed_num = reversed_num * 10 + digit
+        temp //= 10
+
+    sign = "-" if num < 0 else ""
+    print(f"Обратный порядок цифр: {sign}{reversed_num}")
+
+    if num >= 0 and original == reversed_num:
+        print(f"Число {num} — палиндром.")
+    else:
+        print(f"Число {num} — не палиндром.")
+
+
+def task_8():
+    """Задание 8. Делители: все делители n, проверка на совершенное число."""
+    n = get_int("Введите натуральное число n: ")
+    if n <= 0:
+        print("Ошибка: число должно быть натуральным (больше 0).")
+        return
+
+    divisors = []
+    proper_divisors_sum = 0
+
+    for i in range(1, n + 1):
+        if n % i == 0:
+            divisors.append(i)
+            if i < n:
+                proper_divisors_sum += i
+
+    print(f"Все делители числа {n}:", *divisors)
+    if proper_divisors_sum == n:
+        print(f"Число {n} является СОВЕРШЕННЫМ (сумма собственных делителей = {proper_divisors_sum}).")
+    else:
+        print(f"Число {n} НЕ совершенное (сумма собственных делителей = {proper_divisors_sum}).")
+
+
+def task_9():
+    """Задание 9. Таблица функции: y = x^2 на [a; b] с шагом h."""
+    a = get_float("Введите начало отрезка a: ")
+    b = get_float("Введите конец отрезка b: ")
+    h = get_float("Введите шаг h: ")
+
+    if h <= 0:
+        print("Ошибка: шаг h должен быть строго больше нуля.")
+        return
+    if a > b:
+        print("Ошибка: начало отрезка a не может быть больше конца b.")
+        return
+
+    print("\n   x   |    y = x^2")
+    print("-" * 22)
+    x = a
+    while x <= b + 1e-9:
+        y = x ** 2
+        print(f"{x:6.2f} | {y:10.4f}")
+        x += h
+
+
+def task_10():
+    """Задание 10. Угадайка: игра «угадай число» с подсчётом попыток."""
+    secret = random.randint(1, 100)
+    attempts = 0
+    print("Компьютер загадал целое число от 1 до 100. Попробуйте угадать! (Для сдачи введите 0)")
+
+    while True:
+        guess = get_int("Ваш вариант: ")
+
+        if guess == 0:
+            print(f"Игра прервана. Загаданное число было: {secret}.")
+            break
+
+        if guess < 1 or guess > 100:
+            print("Число должно быть в диапазоне от 1 до 100!")
+            continue
+
+        attempts += 1
+
+        if guess < secret:
+            print("Загаданное число БОЛЬШЕ.")
+        elif guess > secret:
+            print("Загаданное число МЕНЬШЕ.")
+        else:
+            print(f"Поздравляю! Вы угадали число {secret} за {attempts} попыток.")
+            break
+
+
+def main():
+    while True:
+        print("\n" + "=" * 48)
+        print("Лабораторная работа №3: Циклические алгоритмы")
+        print("Задание 1. Таблица умножения и сумма цифр")
+        print("Задание 2. Факториал и сумма ряда")
+        print("Задание 3. Простые числа от 1 до N")
+        print("Задание 4. НОД и НОК (Алгоритм Евклида)")
+        print("Задание 5. Числа Фибоначчи")
+        print("Задание 6. Таблица степеней двойки")
+        print("Задание 7. Реверс числа и палиндром")
+        print("Задание 8. Делители и совершенное число")
+        print("Задание 9. Таблица функции y = x^2")
+        print("Задание 10. Игра «Угадай число»")
+        print("0. Выход")
+        print("=" * 48)
+
+        choice = input("Выберите номер задания (0–10): ").strip()
+
+        if choice == "1":
+            task_1()
+        elif choice == "2":
+            task_2()
+        elif choice == "3":
+            task_3()
+        elif choice == "4":
+            task_4()
+        elif choice == "5":
+            task_5()
+        elif choice == "6":
+            task_6()
+        elif choice == "7":
+            task_7()
+        elif choice == "8":
+            task_8()
+        elif choice == "9":
+            task_9()
+        elif choice == "10":
+            task_10()
+        elif choice == "0":
+            print("Завершение работы.")
+            break
+        else:
+            print("Неверный выбор. Введите номер задания от 0 до 10.")
+
+
+if __name__ == "__main__":
+    main()
