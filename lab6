@@ -1,0 +1,686 @@
+import math
+from datetime import date
+
+
+def get_int(prompt):
+    """Безопасный ввод целого числа."""
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести целое число.")
+
+
+def get_float(prompt):
+    """Безопасный ввод вещественного числа."""
+    while True:
+        try:
+            return float(input(prompt))
+        except ValueError:
+            print("Ошибка: нужно ввести число.")
+
+
+def input_geometry():
+    """Ввод фигуры и её параметров."""
+    print("1 — Круг, 2 — Треугольник, 3 — Прямоугольник")
+    shape = input("Выберите фигуру: ").strip()
+    if shape == "1":
+        r = get_float("Введите радиус r: ")
+        return shape, (r,)
+    elif shape == "2":
+        a = get_float("Введите сторону a: ")
+        b = get_float("Введите сторону b: ")
+        c = get_float("Введите сторону c: ")
+        return shape, (a, b, c)
+    elif shape == "3":
+        w = get_float("Введите ширину a: ")
+        h = get_float("Введите высоту b: ")
+        return shape, (w, h)
+    return shape, ()
+
+
+def calc_circle_area(r):
+    """Вычисление площади круга."""
+    if r <= 0:
+        return None
+    return math.pi * r * r
+
+
+def calc_triangle_area(a, b, c):
+    """Вычисление площади треугольника по формуле Герона."""
+    if a <= 0 or b <= 0 or c <= 0 or (a + b <= c) or (a + c <= b) or (b + c <= a):
+        return None
+    p = (a + b + c) / 2.0
+    return math.sqrt(p * (p - a) * (p - b) * (p - c))
+
+
+def calc_rect_area(w, h):
+    """Вычисление площади прямоугольника."""
+    if w <= 0 or h <= 0:
+        return None
+    return w * h
+
+
+def output_geometry(shape, area):
+    """Вывод результата вычисления площади."""
+    names = {"1": "круга", "2": "треугольника", "3": "прямоугольника"}
+    if shape not in names:
+        print("Ошибка: неизвестная фигура.")
+    elif area is None:
+        print("Ошибка: некорректные размеры фигуры.")
+    else:
+        print(f"Площадь {names[shape]}: {area:.4f}")
+
+
+def task_1():
+    """Задание 1. Геометрия."""
+    shape, params = input_geometry()
+    area = None
+    if shape == "1":
+        (r,) = params
+        area = calc_circle_area(r)
+    elif shape == "2":
+        a, b, c = params
+        area = calc_triangle_area(a, b, c)
+    elif shape == "3":
+        w, h = params
+        area = calc_rect_area(w, h)
+    output_geometry(shape, area)
+
+
+def input_numbers():
+    """Ввод списка чисел через пробел."""
+    while True:
+        raw = input("Введите числа через пробел: ").strip()
+        if not raw:
+            print("Ошибка: список не может быть пустым.")
+            continue
+        try:
+            return [float(x) for x in raw.split()]
+        except ValueError:
+            print("Ошибка: вводите только числа.")
+
+
+def stat_sum(nums):
+    """Вычисление суммы элементов."""
+    total = 0.0
+    for x in nums:
+        total += x
+    return total
+
+
+def stat_count(nums):
+    """Подсчёт количества элементов."""
+    cnt = 0
+    for _ in nums:
+        cnt += 1
+    return cnt
+
+
+def stat_average(nums):
+    """Вычисление среднего арифметического."""
+    return stat_sum(nums) / stat_count(nums)
+
+
+def stat_min(nums):
+    """Поиск минимального элемента."""
+    first, *rest = nums
+    m = first
+    for x in rest:
+        if x < m:
+            m = x
+    return m
+
+
+def stat_max(nums):
+    """Поиск максимального элемента."""
+    first, *rest = nums
+    m = first
+    for x in rest:
+        if x > m:
+            m = x
+    return m
+
+
+def output_stats(nums, s, avg, mn, mx, cnt):
+    """Вывод статистических показателей."""
+    print(f"Количество (Count): {cnt}")
+    print(f"Сумма (Sum): {s}")
+    print(f"Среднее (Average): {avg:.2f}")
+    print(f"Минимум (Min): {mn}")
+    print(f"Максимум (Max): {mx}")
+
+
+def task_2():
+    """Задание 2. Статистика."""
+    nums = input_numbers()
+    output_stats(
+        nums,
+        stat_sum(nums),
+        stat_average(nums),
+        stat_min(nums),
+        stat_max(nums),
+        stat_count(nums),
+    )
+
+
+def input_prime_params():
+    """Ввод числа N и границ диапазона."""
+    n = get_int("Введите число N: ")
+    a = get_int("Введите начало диапазона A: ")
+    b = get_int("Введите конец диапазона B: ")
+    return n, a, b
+
+
+def is_prime(n):
+    """Проверка числа на простоту."""
+    if n < 2:
+        return False
+    for d in range(2, int(math.sqrt(n)) + 1):
+        if n % d == 0:
+            return False
+    return True
+
+
+def next_prime(n):
+    """Поиск следующего простого числа после N."""
+    candidate = n + 1 if n >= 1 else 2
+    while not is_prime(candidate):
+        candidate += 1
+    return candidate
+
+
+def prime_range(a, b):
+    """Получение списка простых чисел на отрезке [A, B]."""
+    if a > b:
+        a, b = b, a
+    return [x for x in range(a, b + 1) if is_prime(x)]
+
+
+def output_primes(n, prime_flag, nxt, rng, a, b):
+    """Вывод результатов работы с простыми числами."""
+    print(f"Число {n} простое: {'Да' if prime_flag else 'Нет'}")
+    print(f"Следующее простое после {n}: {nxt}")
+    print(f"Простые числа в диапазоне [{min(a, b)}; {max(a, b)}]:", *rng)
+
+
+def task_3():
+    """Задание 3. Простые числа."""
+    n, a, b = input_prime_params()
+    output_primes(n, is_prime(n), next_prime(n), prime_range(a, b), a, b)
+
+
+def input_fractions():
+    """Ввод двух дробей и операции."""
+    n1 = get_int("Числитель 1-й дроби: ")
+    d1 = get_int("Знаменатель 1-й дроби: ")
+    n2 = get_int("Числитель 2-й дроби: ")
+    d2 = get_int("Знаменатель 2-й дроби: ")
+    op = input("Операция (+, -, *, /): ").strip()
+    return (n1, d1), (n2, d2), op
+
+
+def gcd(a, b):
+    """Нахождение наибольшего общего делителя."""
+    a, b = abs(a), abs(b)
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+
+def reduce_fraction(num, den):
+    """Сокращение дроби и нормализация знака."""
+    if den < 0:
+        num, den = -num, -den
+    if num == 0:
+        return 0, 1
+    common = gcd(num, den)
+    return num // common, den // common
+
+
+def calc_fractions(f1, f2, op):
+    """Выполнение арифметической операции над дробями."""
+    n1, d1 = f1
+    n2, d2 = f2
+    if d1 == 0 or d2 == 0:
+        return None, "Знаменатель не может быть равен 0."
+    if op == "+":
+        num, den = n1 * d2 + n2 * d1, d1 * d2
+    elif op == "-":
+        num, den = n1 * d2 - n2 * d1, d1 * d2
+    elif op == "*":
+        num, den = n1 * n2, d1 * d2
+    elif op == "/":
+        if n2 == 0:
+            return None, "Деление на нулевую дробь невозможно."
+        num, den = n1 * d2, d1 * n2
+    else:
+        return None, "Неизвестная операция."
+    return reduce_fraction(num, den), ""
+
+
+def output_fraction(res, err):
+    """Вывод сокращённой дроби."""
+    if res is None:
+        print("Ошибка:", err)
+    else:
+        num, den = res
+        if den == 1:
+            print(f"Результат: {num}")
+        else:
+            print(f"Результат: {num}/{den}")
+
+
+def task_4():
+    """Задание 4. Дроби."""
+    f1, f2, op = input_fractions()
+    res, err = calc_fractions(f1, f2, op)
+    output_fraction(res, err)
+
+
+def input_converter():
+    """Ввод направления конвертации и значения."""
+    print("1 — Километры -> Мили")
+    print("2 — Цельсий -> Фаренгейт")
+    print("3 — Килограммы -> Фунты")
+    print("4 — Литры -> Галлоны (США)")
+    print("5 — Метры/с -> Километры/ч")
+    print("6 — Джоули -> Калории")
+    choice = input("Выберите перевод (1–6): ").strip()
+    val = get_float("Введите исходное значение: ")
+    return choice, val
+
+
+def convert_units(choice, val):
+    """Конвертация единиц измерения."""
+    if choice == "1":
+        return val * 0.621371, "км", "миль"
+    elif choice == "2":
+        return val * 9.0 / 5.0 + 32.0, "°C", "°F"
+    elif choice == "3":
+        return val * 2.20462, "кг", "фунтов"
+    elif choice == "4":
+        return val * 0.264172, "л", "галлонов"
+    elif choice == "5":
+        return val * 3.6, "м/с", "км/ч"
+    elif choice == "6":
+        return val * 0.239006, "Дж", "кал"
+    return None, "", ""
+
+
+def output_converter(val, res, u_from, u_to):
+    """Вывод результата конвертации."""
+    if res is None:
+        print("Ошибка: выбран несуществующий пункт.")
+    else:
+        print(f"{val} {u_from} = {res:.4f} {u_to}")
+
+
+def task_5():
+    """Задание 5. Конвертер."""
+    choice, val = input_converter()
+    res, u_from, u_to = convert_units(choice, val)
+    output_converter(val, res, u_from, u_to)
+
+
+def input_recursion():
+    """Ввод параметров для рекурсивных функций."""
+    base = get_float("Введите основание a для степени: ")
+    exp = get_int("Введите целую степень n: ")
+    fact_n = get_int("Введите число k для факториала (0–20): ")
+    fib_n = get_int("Введите номер m для числа Фибоначчи (0–30): ")
+    return base, exp, fact_n, fib_n
+
+
+def rec_power(a, n):
+    """Рекурсивное возведение числа a в целую степень n."""
+    if n == 0:
+        return 1.0
+    if n < 0:
+        return 1.0 / rec_power(a, -n)
+    return a * rec_power(a, n - 1)
+
+
+def rec_factorial(k):
+    """Рекурсивное вычисление факториала k!"""
+    if k <= 1:
+        return 1
+    return k * rec_factorial(k - 1)
+
+
+def rec_fibonacci(m):
+    """Рекурсивное вычисление m-го числа Фибоначчи."""
+    if m <= 0:
+        return 0
+    if m == 1:
+        return 1
+    return rec_fibonacci(m - 1) + rec_fibonacci(m - 2)
+
+
+def output_recursion(a, n, p_res, k, f_res, m, fib_res):
+    """Вывод результатов рекурсивных вычислений."""
+    if p_res is None:
+        print("Ошибка: 0 нельзя возвести в отрицательную степень.")
+    else:
+        print(f"{a}^{n} = {p_res}")
+    if f_res is None:
+        print("Факториал определён только для неотрицательных чисел.")
+    else:
+        print(f"{k}! = {f_res}")
+    if fib_res is None:
+        print("Номер Фибоначчи должен быть >= 0.")
+    else:
+        print(f"F({m}) = {fib_res}")
+
+
+def task_6():
+    """Задание 6. Рекурсия."""
+    a, n, k, m = input_recursion()
+    p_res = None if (a == 0 and n < 0) else rec_power(a, n)
+    f_res = None if k < 0 else rec_factorial(k)
+    fib_res = None if m < 0 else rec_fibonacci(m)
+def output_recursion(a, n, p_res, k, f_res, m, fib_res):
+    """Вывод результатов рекурсивных вычислений."""
+    if p_res is None:
+        print("Ошибка: 0 нельзя возвести в отрицательную степень.")
+    else:
+        print(f"{a}^{n} = {p_res}")
+    if f_res is None:
+        print("Факториал определён только для неотрицательных чисел.")
+    else:
+        print(f"{k}! = {f_res}")
+    if fib_res is None:
+        print("Номер Фибоначчи должен быть >= 0.")
+    else:
+        print(f"F({m}) = {fib_res}")
+
+
+def task_6():
+    """Задание 6. Рекурсия."""
+    a, n, k, m = input_recursion()
+    p_res = None if (a == 0 and n < 0) else rec_power(a, n)
+    f_res = None if k < 0 else rec_factorial(k)
+    fib_res = None if m < 0 else rec_fibonacci(m)
+    output_recursion(a, n, p_res, k, f_res, m, fib_res)
+
+
+def input_array_sort():
+    """Ввод массива целых чисел для сортировки."""
+    while True:
+        raw = input("Введите целые числа через пробел: ").strip()
+        if not raw:
+            print("Ошибка: массив не может быть пустым.")
+            continue
+        try:
+            return [int(x) for x in raw.split()]
+        except ValueError:
+            print("Ошибка: вводите только целые числа.")
+
+
+def bubble_sort(arr):
+    """Сортировка пузырьком (возвращает новый отсортированный список)."""
+    res = list(arr)
+    n = len(res)
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            if res[j] > res[j + 1]:
+                res[j], res[j + 1] = res[j + 1], res[j]
+    return res
+
+
+def selection_sort(arr):
+    """Сортировка выбором (возвращает новый отсортированный список)."""
+    res = list(arr)
+    n = len(res)
+    for i in range(n - 1):
+        min_idx = i
+        for j in range(i + 1, n):
+            if res[j] < res[min_idx]:
+                min_idx = j
+        res[i], res[min_idx] = res[min_idx], res[i]
+    return res
+
+
+def is_sorted(arr):
+    """Проверка списка на неубывающую упорядоченность."""
+    for i in range(len(arr) - 1):
+        if arr[i] > arr[i + 1]:
+            return False
+    return True
+
+
+def output_sort(orig, b_arr, s_arr):
+    """Вывод результатов двух алгоритмов сортировки."""
+    print("Исходный массив:     ", orig, "| Упорядочен:", is_sorted(orig))
+    print("Сортировка пузырьком:", b_arr, "| Упорядочен:", is_sorted(b_arr))
+    print("Сортировка выбором:  ", s_arr, "| Упорядочен:", is_sorted(s_arr))
+
+
+def task_7():
+    """Задание 7. Сортировка."""
+    arr = input_array_sort()
+    output_sort(arr, bubble_sort(arr), selection_sort(arr))
+
+
+def input_string():
+    """Ввод строки для обработки."""
+    return input("Введите строку: ")
+
+
+def word_count(text):
+    """Подсчёт количества слов в строке."""
+    words = [w.strip(".,!?;:\"'()[]{}-—") for w in text.split()]
+    return len([w for w in words if w])
+
+
+def reverse_string(text):
+    """Реверс строки."""
+    return text[::-1]
+
+
+def to_upper_first(text):
+    """Перевод первой буквы каждого слова в верхний регистр."""
+    result = []
+    new_word = True
+    for ch in text:
+        if ch.isalpha():
+            if new_word:
+                result.append(ch.upper())
+                new_word = False
+            else:
+                result.append(ch.lower())
+        else:
+            result.append(ch)
+            if ch.isspace():
+                new_word = True
+    return "".join(result)
+
+
+def is_palindrome(text):
+    """Проверка строки на палиндром без учёта регистра и пробелов."""
+    cleaned = "".join(ch.lower() for ch in text if ch.isalnum())
+    return len(cleaned) > 0 and cleaned == cleaned[::-1]
+
+
+def output_string_ops(cnt, rev, title_txt, pal):
+    """Вывод результатов строковых функций."""
+    print(f"Количество слов (WordCount): {cnt}")
+    print(f"Реверс (Reverse): {rev}")
+    print(f"С заглавной буквы (ToUpperFirst): {title_txt}")
+    print(f"Палиндром (IsPalindrome): {'Да' if pal else 'Нет'}")
+
+
+def task_8():
+    """Задание 8. Строки."""
+    text = input_string()
+    output_string_ops(
+        word_count(text),
+        reverse_string(text),
+        to_upper_first(text),
+        is_palindrome(text),
+    )
+
+
+def input_quadratic():
+    """Ввод коэффициентов квадратного уравнения a, b, c."""
+    a = get_float("Введите коэффициент a: ")
+    b = get_float("Введите коэффициент b: ")
+    c = get_float("Введите коэффициент c: ")
+    return a, b, c
+
+
+def solve_quadratic(a, b, c):
+    """Расчёт корней квадратного (или вырожденного линейного) уравнения."""
+    if a == 0:
+        if b == 0:
+            return ("infinite",) if c == 0 else ("none",)
+        return ("linear", -c / b)
+    d = b * b - 4.0 * a * c
+    if d > 0:
+        x1 = (-b + math.sqrt(d)) / (2.0 * a)
+        x2 = (-b - math.sqrt(d)) / (2.0 * a)
+        return ("two", d, x1, x2)
+    elif d == 0:
+        x = -b / (2.0 * a)
+        return ("one", d, x)
+    return ("complex", d)
+
+
+def output_quadratic(result):
+    """Вывод корней уравнения."""
+    kind, *vals = result
+    if kind == "infinite":
+        print("Бесконечно много решений (0 = 0).")
+    elif kind == "none":
+        print("Решений нет.")
+    elif kind == "linear":
+        (x,) = vals
+        print(f"Уравнение линейное. Корень: x = {x:.4f}")
+    elif kind == "two":
+        d, x1, x2 = vals
+        print(f"D = {d:.4f}. Два корня: x1 = {x1:.4f}, x2 = {x2:.4f}")
+    elif kind == "one":
+        d, x = vals
+        print(f"D = {d:.4f}. Один корень: x = {x:.4f}")
+    else:
+        (d,) = vals
+        print(f"D = {d:.4f} < 0. Действительных корней нет.")
+
+
+def task_9():
+    """Задание 9. Квадратное уравнение."""
+    a, b, c = input_quadratic()
+    res = solve_quadratic(a, b, c)
+    output_quadratic(res)
+
+
+def input_two_dates():
+    """Ввод двух календарных дат."""
+    while True:
+        try:
+            s1 = input("Введите первую дату (ДД.ММ.ГГГГ): ").strip()
+            d1, m1, y1 = [int(x) for x in s1.split(".")]
+            dt1 = date(y1, m1, d1)
+
+            s2 = input("Введите вторую дату (ДД.ММ.ГГГГ): ").strip()
+            d2, m2, y2 = [int(x) for x in s2.split(".")]
+            dt2 = date(y2, m2, d2)
+            return dt1, dt2
+        except ValueError:
+            print("Ошибка: неверная дата. Используйте формат ДД.ММ.ГГГГ.")
+
+
+def is_leap_year(year):
+    """Проверка года на високосность."""
+    return (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
+
+
+def date_diff_days(dt1, dt2):
+    """Вычисление разности между двумя датами в днях."""
+    return abs((dt2 - dt1).days)
+
+
+def get_weekday_name(dt):
+    """Определение названия дня недели по дате."""
+    days = (
+        "Понедельник",
+        "Вторник",
+        "Среда",
+        "Четверг",
+        "Пятница",
+        "Суббота",
+        "Воскресенье",
+    )
+    return days[dt.weekday()]
+
+
+def output_calendar(dt1, dt2, diff, leap1, leap2, wd1, wd2):
+    """Вывод календарной информации."""
+    print(f"Дата 1 ({dt1.strftime('%d.%m.%Y')}): {wd1}, год {'високосный' if leap1 else 'невисокосный'}")
+    print(f"Дата 2 ({dt2.strftime('%d.%m.%Y')}): {wd2}, год {'високосный' if leap2 else 'невисокосный'}")
+    print(f"Разность между датами: {diff} дн.")
+
+
+def task_10():
+    """Задание 10. Календарь."""
+    dt1, dt2 = input_two_dates()
+    output_calendar(
+        dt1,
+        dt2,
+        date_diff_days(dt1, dt2),
+        is_leap_year(dt1.year),
+        is_leap_year(dt2.year),
+        get_weekday_name(dt1),
+        get_weekday_name(dt2),
+    )
+
+
+def main():
+    """Главное меню лабораторной работы №6."""
+    while True:
+        print("\n" + "=" * 54)
+        print("Лабораторная работа №6: Функции и модульность")
+        print("Задание 1. Геометрия (площади фигур)")
+        print("Задание 2. Статистика (Sum, Average, Min, Max, Count)")
+        print("Задание 3. Простые числа (IsPrime, NextPrime, PrimeRange)")
+        print("Задание 4. Дроби (+, -, *, / и сокращение)")
+        print("Задание 5. Конвертер единиц измерения")
+        print("Задание 6. Рекурсия (степень, факториал, Фибоначчи)")
+        print("Задание 7. Сортировка (2 алгоритма + проверка)")
+        print("Задание 8. Строки (WordCount, Reverse, ToUpperFirst, IsPalindrome)")
+        print("Задание 9. Квадратное уравнение")
+        print("Задание 10. Календарь (разность дат, високосный год, день недели)")
+        print("0. Выход")
+        print("=" * 54)
+
+        choice = input("Выберите номер задания (0–10): ").strip()
+
+        if choice == "1":
+            task_1()
+        elif choice == "2":
+            task_2()
+        elif choice == "3":
+            task_3()
+        elif choice == "4":
+            task_4()
+        elif choice == "5":
+            task_5()
+        elif choice == "6":
+            task_6()
+        elif choice == "7":
+            task_7()
+        elif choice == "8":
+            task_8()
+        elif choice == "9":
+            task_9()
+        elif choice == "10":
+            task_10()
+        elif choice == "0":
+            print("Завершение работы.")
+            break
+        else:
+            print("Неверный выбор. Введите номер задания от 0 до 10.")
+
+
+if __name__ == "__main__":
+    main()
